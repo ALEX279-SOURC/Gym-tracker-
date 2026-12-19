@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>IRONTERMINAL // Gym Tracker MVP</title>
+<style>
+  :root {
+    --bg: #070b0d;
+    --card: #0d1317;
+    --card2: #121a20;
+    --border: #1d2b34;
+    --accent: #00e5a0;
+    --accent2: #00b8ff;
+    --warn: #ffb020;
+    --text: #e6f1f5;
+    --muted: #7a8f9a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+    padding-bottom: 84px;
+    min-height: 100vh;
+  }
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(7,11,13,0.92); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .brand { font-weight: 800; letter-spacing: 1px; font-size: 16px; color: var(--accent); }
+  .brand span { color: var(--text); }
+  .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .hdr-actions { display: flex; gap: 8px; align-items: center; }
+  .pill {
+    background: var(--card2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 999px; padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .pill.active { border-color: var(--accent); color: var(--accent); }
+  .container { padding: 14px; max-width: 600px; margin: 0 auto; }
+
+  /* Day Tabs */
+  .days { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
+  .days::-webkit-scrollbar { display: none; }
+  .day-btn {
+    flex: 0 0 auto; background: var(--card); border: 1px solid var(--border);
+    color: var(--muted); padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .day-btn.active { background: rgba(0,229,160,0.12); border-color: var(--accent); color: var(--accent); }
+
+  /* Exercise Cards */
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px; margin-bottom: 12px; display: flex; gap: 12px; align-items: center; cursor: pointer;
+  }
+  .card:active { border-color: var(--accent); }
+  .thumb {
+    width: 78px; height: 78px; flex: 0 0 78px;
+    background: #091014; border: 1px solid var(--border); border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .thumb svg { width: 70px; height: 70px; }
+  .info { flex: 1; min-width: 0; }
+  .tag { font-size: 10px; color: var(--accent); font-weight: 700; letter-spacing: 0.6px; }
+  .title { font-size: 15px; font-weight: 700; margin: 2px 0; color: var(--text); }
+  .desc { font-size: 12px; color: var(--muted); }
+  .meta { font-size: 11px; color: var(--accent2); margin-top: 4px; }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 50;
+    display: none; align-items: flex-end; justify-content: center;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 18px 18px 0 0; width: 100%; max-width: 600px; max-height: 90vh;
+    overflow-y: auto; padding: 16px;
+  }
+  .m-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .close-btn { background: var(--card2); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+  .svg-hero {
+    background: #080e12; border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px; text-align: center; margin-bottom: 12px;
+  }
+  .svg-hero svg { width: 100%; max-width: 280px; height: 150px; }
+  .section { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+  .section h4 { font-size: 11px; color: var(--accent); letter-spacing: 0.6px; margin-bottom: 6px; text-transform: uppercase; }
+  .section p, .section li { font-size: 12.5px; color: var(--text); line-height: 1.45; }
+  .section ul { padding-left: 16px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .kv { background: #0a1116; border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; }
+  .kv .k { font-size: 10px; color: var(--muted); }
+  .kv .v { font-size: 12px; font-weight: 700; color: var(--text); margin-top: 2px; }
+
+  /* Logger rows */
+  .set-row { display: grid; grid-template-columns: 36px 1fr 1fr 44px; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .set-row input {
+    background: #091014; border: 1px solid var(--border); color: var(--text);
+    border-radius: 8px; padding: 8px; width: 100%; font-size: 13px; text-align: center;
+  }
+  .chk {
+    height: 36px; border-radius: 8px; border: 1px solid var(--border);
+    background: #091014; color: var(--muted); font-weight: 800; cursor: pointer;
+  }
+  .chk.done { background: var(--accent); color: #05140e; border-color: var(--accent); }
+
+  /* Progress / Timer views */
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .stat { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+  .stat .num { font-size: 22px; font-weight: 800; color: var(--accent); }
+  .stat .lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .btn-primary {
+    width: 100%; background: var(--accent); color: #05140e; border: none;
+    border-radius: 10px; padding: 11px; font-weight: 800; font-size: 13px; cursor: pointer;
+  }
+  .timer-display { font-size: 46px; font-weight: 800; color: var(--accent); text-align: center; margin: 22px 0; letter-spacing: 2px; }
+  .timer-presets { display: flex; gap: 8px; justify-content: center; margin-bottom: 16px; }
+
+  /* Bottom Nav */
+  nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+    background: rgba(7,11,13,0.96); border-top: 1px solid var(--border);
+    display: flex; justify-content: space-around; padding: 10px 6px;
+  }
+  .nav-btn {
+    background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 700;
+    display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+  }
+  .nav-btn.active { color: var(--accent); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="brand">● IRON<span>TERMINAL</span></div>
+    <div class="sub" id="shiftLabel">DAY SHIFT // Bulk Mode</div>
+  </div>
+  <div class="hdr-actions">
+    <button class="pill" id="shiftToggle" onclick="toggleShift()">DAY</button>
+    <button class="pill active" id="miniTimer" onclick="switchTab('timer')">01:30</button>
+  </div>
+</header>
+
+<main class="container">
+  <!-- WORKOUT VIEW -->
+  <section id="view-workout">
+    <div class="days" id="dayTabs"></div>
+    <div id="exerciseList"></div>
+  </section>
+
+  <!-- PROGRESS VIEW -->
+  <section id="view-progress" class="hidden">
+    <div class="stat-grid">
+      <div class="stat"><div class="num" id="statSets">0</div><div class="lbl">Sets Completed (Today)</div></div>
+      <div class="stat"><div class="num" id="statBW">-- kg</div><div class="lbl">Latest Body Weight</div></div>
+    </div>
+    <div class="section">
+      <h4>Log Body Weight (Weight Gain)</h4>
+      <div style="display:flex;gap:8px;">
+        <input id="bwInput" type="number" step="0.1" placeholder="e.g. 60.5" style="flex:1;background:#091014;border:1px solid var(--border);color:#fff;padding:10px;border-radius:8px;">
+        <button class="btn-primary" style="width:auto;padding:0 16px;" onclick="logBW()">SAVE</button>
+      </div>
+      <div id="bwHistory" style="margin-top:10px;font-size:12px;color:var(--muted);"></div>
+    </div>
+  </section>
+
+  <!-- TIMER VIEW -->
+  <section id="view-timer" class="hidden">
+    <div class="section" style="text-align:center;">
+      <h4>Rest Timer</h4>
+      <div class="timer-display" id="timerDisplay">01:30</div>
+      <div class="timer-presets">
+        <button class="pill" onclick="setTimer(60)">60s</button>
+        <button class="pill active" onclick="setTimer(90)">90s</button>
+        <button class="pill" onclick="setTimer(120)">120s</button>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-primary" onclick="startStopTimer()" id="timerBtn">START</button>
+        <button class="pill" style="padding:0 18px;" onclick="resetTimer()">RESET</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- EXERCISE MODAL -->
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this) closeModal()">
+  <div class="modal">
+    <div class="m-hdr">
+      <div>
+        <div class="tag" id="mMuscle"></div>
+        <div class="title" id="mTitle" style="font-size:18px;"></div>
+      </div>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="svg-hero" id="mSvg"></div>
+    <div class="section">
+      <h4>Machine Setup (Exact Settings)</h4>
+      <div class="grid2" id="mSetup"></div>
+    </div>
+    <div class="section">
+      <h4>Body Position & Form (Hinglish Guide)</h4>
+      <ul id="mForm"></ul>
+    </div>
+    <div class="section">
+      <h4>Log Sets (Auto-Saved)</h4>
+      <div id="mSets"></div>
+    </div>
+  </div>
+</div>
+
+<nav>
+  <button class="nav-btn active" id="nav-workout" onclick="switchTab('workout')">🏋️<span>Workout</span></button>
+  <button class="nav-btn" id="nav-progress" onclick="switchTab('progress')">📈<span>Progress</span></button>
+  <button class="nav-btn" id="nav-timer" onclick="switchTab('timer')">⏱️<span>Timer</span></button>
+</nav>
+
+<script>
+// Machine SVG Templates
+const SVGS = {
+  bench: `<svg viewBox="0 0 220 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="35" y="72" width="120" height="12" rx="4" fill="#1e2d36" stroke="#395261"/>
+    <rect x="45" y="84" width="10" height="24" fill="#2c404c"/><rect x="135" y="84" width="10" height="24" fill="#2c404c"/>
+    <path d="M55 70 L95 45 L130 68" stroke="#00e5a0" stroke-width="5" stroke-linecap="round"/>
+    <rect x="68" y="26" width="84" height="6" rx="3" fill="#00b8ff"/>
+    <rect x="62" y="16" width="8" height="26" rx="2" fill="#00b8ff"/><rect x="150" y="16" width="8" height="26" rx="2" fill="#00b8ff"/>
+    <circle cx="95" cy="36" r="8" fill="#00e5a0" opacity="0.25"/><text x="110" y="114" fill="#7a8f9a" font-size="9" text-anchor="middle">ADJUSTABLE BENCH + DUMBBELL/BAR</text>
+  </svg>`,
+  cable: `<svg viewBox="0 0 220 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="28" y="12" width="12" height="92" rx="2" fill="#253640"/><rect x="18" y="100" width="32" height="8" rx="2" fill="#395261"/>
+    <circle cx="40" cy="32" r="6" fill="#00b8ff"/>
+    <line x1="40" y1="32" x2="128" y2="54" stroke="#00e5a0" stroke-width="2" stroke-dasharray="4 3"/>
+    <rect x="128" y="42" width="16" height="44" rx="5" fill="#00e5a0" opacity="0.35" stroke="#00e5a0"/>
+    <circle cx="136" cy="32" r="8" fill="#1e2d36" stroke="#00e5a0"/>
+    <text x="110" y="114" fill="#7a8f9a" font-size="9" text-anchor="middle">CABLE TOWER // PULLEY SYSTEM</text>
+  </svg>`,
+  pulldown: `<svg viewBox="0 0 220 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="104" y="8" width="12" height="96" fill="#253640"/>
+    <rect x="70" y="20" width="80" height="5" rx="2" fill="#00b8ff"/>
+    <line x1="110" y1="12" x2="110" y2="22" stroke="#00e5a0" stroke-width="2"/>
+    <rect x="75" y="76" width="70" height="10" rx="3" fill="#1e2d36" stroke="#395261"/>
+    <rect x="85" y="58" width="50" height="8" rx="3" fill="#395261"/>
+    <circle cx="110" cy="40" r="10" fill="#00e5a0" opacity="0.25" stroke="#00e5a0"/>
+    <text x="110" y="114" fill="#7a8f9a" font-size="9" text-anchor="middle">LAT PULLDOWN MACHINE</text>
+  </svg>`,
+  rack: `<svg viewBox="0 0 220 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="52" y="14" width="10" height="90" fill="#253640"/><rect x="158" y="14" width="10" height="90" fill="#253640"/>
+    <rect x="44" y="42" width="132" height="6" rx="3" fill="#00b8ff"/>
+    <rect x="38" y="30" width="10" height="30" rx="2" fill="#00b8ff"/><rect x="172" y="30" width="10" height="30" rx="2" fill="#00b8ff"/>
+    <rect x="96" y="52" width="28" height="36" rx="6" fill="#00e5a0" opacity="0.25" stroke="#00e5a0"/>
+    <text x="110" y="114" fill="#7a8f9a" font-size="9" text-anchor="middle">SQUAT / SMITH RACK</text>
+  </svg>`
+};
+
+const DATA = [
+  {
+    day: "Mon: Push",
+    exercises: [
+      { id: "incline_db", name: "Incline Dumbbell Press", muscle: "UPPER CHEST", sets: 3, reps: "10-12", svg: "bench",
+        setup: { Machine: "Adjustable Bench", Angle: "30° - 45°", Grip: "Neutral/45° elbow", Equipment: "Dumbbells" },
+        form: ["Pair zameen par flat rakho, core tight.", "Shoulders piche aur niche (retracted) rakho.", "Neeche laate waqt saans lo, upar press karte waqt chhodo."] },
+      { id: "cable_fly", name: "Cable Chest Fly", muscle: "CHEST", sets: 3, reps: "12-15", svg: "cable",
+        setup: { Machine: "Dual Cable Tower", Pulley: "Chest Height", Attachment: "Single Handles", Stance: "Split Stance" },
+        form: ["Ek pair aage rakho balance ke liye.", "Elbows halka bend rakho aur chest squeeze karo.", "Full stretch feel karo, jhatka mat maaro."] }
+    ]
+  },
+  {
+    day: "Tue: Pull",
+    exercises: [
+      { id: "lat_pd", name: "Lat Pulldown", muscle: "BACK / LATS", sets: 3, reps: "10-12", svg: "pulldown",
+        setup: { Machine: "Lat Pulldown", KneePad: "Thighs Tight", Grip: "Wide Overhand", Attachment: "Wide Bar" },
+        form: ["Knee pad ko thighs par tight lock karo.", "Chest upar rakho aur bar ko collarbone tak khicho.", "Slowly 2-3 sec me upar chhodo."] },
+      { id: "face_pull", name: "Cable Face Pulls", muscle: "REAR DELTS", sets: 3, reps: "15", svg: "cable",
+        setup: { Machine: "Cable Tower", Pulley: "Eye Level", Attachment: "Rope", Stance: "Athletic" },
+        form: ["Rope ko maathe (forehead) ki taraf khicho.", "End position par elbows bahar aur thumbs piche rakho.", "1 sec hold karo posture ke liye."] }
+    ]
+  },
+  {
+    day: "Wed: Legs",
+    exercises: [
+      { id: "squat", name: "Barbell / Smith Squat", muscle: "QUADS / GLUTES", sets: 4, reps: "8-10", svg: "rack",
+        setup: { Machine: "Squat / Smith Rack", BarHeight: "Upper Chest", Stance: "Shoulder Width", Safety: "Pins Set" },
+        form: ["Bar ko traps par rakho, neck par nahi.", "Kamar seedhi rakhkar hips piche aur niche baitho.", "Heels (edi) se floor push karke upar aao."] }
+    ]
+  },
+  {
+    day: "Thu: Upper",
+    exercises: [
+      { id: "arnold", name: "Arnold Dumbbell Press", muscle: "SHOULDERS", sets: 3, reps: "10-12", svg: "bench",
+        setup: { Machine: "Adjustable Bench", Angle: "90° Upright", Back: "Fully Supported", Equipment: "Dumbbells" },
+        form: ["Start me palms face ki taraf rakho.", "Upar jaate waqt dumbbells rotate karke palms bahar karo.", "Lower back ko arch mat hone do."] }
+    ]
+  },
+  { day: "Fri: Lower", exercises: [
+      { id: "goblet", name: "Goblet Squat / Lunges", muscle: "LEGS", sets: 3, reps: "12", svg: "rack",
+        setup: { Machine: "Free Weight", Grip: "Chest Level", Stance: "Wide/Split", Tempo: "Slow Down" },
+        form: ["Core tight rakho aur ghutne toes ki direction me rakho.", "Har rep me depth control karo."] }
+    ]
+  },
+  { day: "Sat: Rest", exercises: [] }
+];
+
+let state = JSON.parse(localStorage.getItem("it_mvp_v1") || "{}");
+state.shift = state.shift || "DAY";
+state.logs = state.logs || {};
+state.bw = state.bw || [];
+let currentDay = 0;
+let activeEx = null;
+
+function save() { localStorage.setItem("it_mvp_v1", JSON.stringify(state)); }
+
+function toggleShift() {
+  state.shift = state.shift === "DAY" ? "NIGHT" : "DAY";
+  save(); renderHeader();
+}
+function renderHeader() {
+  document.getElementById("shiftToggle").textContent = state.shift;
+  document.getElementById("shiftLabel").textContent = `${state.shift} SHIFT // Bulk Mode`;
+}
+
+function renderDays() {
+  const el = document.getElementById("dayTabs");
+  el.innerHTML = DATA.map((d, i) => `<button class="day-btn ${i===currentDay?'active':''}" onclick="selectDay(${i})">${d.day}</button>`).join("");
+}
+function selectDay(i) { currentDay = i; renderDays(); renderExercises(); }
+
+function renderExercises() {
+  const list = document.getElementById("exerciseList");
+  const exs = DATA[currentDay].exercises;
+  if (!exs.length) {
+    list.innerHTML = `<div class="section" style="text-align:center;"><h4>Active Recovery</h4><p>Aaj rest day hai — 3-4L paani, proper protein aur 7-8 hrs neend lo.</p></div>`;
+    return;
+  }
+  list.innerHTML = exs.map(e => `
+    <div class="card" onclick="openModal('${e.id}')">
+      <div class="thumb">${SVGS[e.svg]}</div>
+      <div class="info">
+        <div class="tag">${e.muscle}</div>
+        <div class="title">${e.name}</div>
+        <div class="desc">Tap for Machine Setup & Position</div>
+        <div class="meta">${e.sets} Sets × ${e.reps} Reps</div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function openModal(id) {
+  activeEx = DATA.flatMap(d => d.exercises).find(e => e.id === id);
+  document.getElementById("mMuscle").textContent = activeEx.muscle;
+  document.getElementById("mTitle").textContent = activeEx.name;
+  document.getElementById("mSvg").innerHTML = SVGS[activeEx.svg];
+  document.getElementById("mSetup").innerHTML = Object.entries(activeEx.setup).map(([k,v]) => `<div class="kv"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+  document.getElementById("mForm").innerHTML = activeEx.form.map(f => `<li>${f}</li>`).join("");
+  renderSets();
+  document.getElementById("modalBg").classList.add("open");
+}
+function closeModal() { document.getElementById("modalBg").classList.remove("open"); }
+
+function renderSets() {
+  if (!state.logs[activeEx.id]) {
+    state.logs[activeEx.id] = Array.from({length: activeEx.sets}, () => ({kg:"", reps:"", done:false}));
+  }
+  document.getElementById("mSets").innerHTML = state.logs[activeEx.id].map((s, i) => `
+    <div class="set-row">
+      <div style="font-size:12px;color:var(--muted);">#${i+1}</div>
+      <input type="number" placeholder="kg" value="${s.kg}" oninput="updateSet(${i},'kg',this.value)">
+      <input type="number" placeholder="reps" value="${s.reps}" oninput="updateSet(${i},'reps',this.value)">
+      <button class="chk ${s.done?'done':''}" onclick="toggleSet(${i})">${s.done?'✓':'○'}</button>
+    </div>
+  `).join("");
+}
+function updateSet(i, field, val) { state.logs[activeEx.id][i][field] = val; save(); }
+function toggleSet(i) {
+  state.logs[activeEx.id][i].done = !state.logs[activeEx.id][i].done;
+  save(); renderSets(); updateStats();
+}
+
+function logBW() {
+  const val = parseFloat(document.getElementById("bwInput").value);
+  if (!val) return;
+  state.bw.unshift({ date: new Date().toLocaleDateString(), kg: val });
+  document.getElementById("bwInput").value = "";
+  save(); updateStats();
+}
+function updateStats() {
+  let done = 0;
+  Object.values(state.logs).forEach(arr => arr.forEach(s => { if (s.done) done++; }));
+  document.getElementById("statSets").textContent = done;
+  document.getElementById("statBW").textContent = state.bw.length ? state.bw[0].kg + " kg" : "-- kg";
+  document.getElementById("bwHistory").innerHTML = state.bw.slice(0,5).map(b => `<div>${b.date}: <b style="color:var(--text)">${b.kg} kg</b></div>`).join("");
+}
+
+// Timer
+let tSec = 90, tInt = null;
+function fmt(s) { return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
+function syncTimer() { document.getElementById("timerDisplay").textContent = fmt(tSec); document.getElementById("miniTimer").textContent = fmt(tSec); }
+function setTimer(s) { clearInterval(tInt); tInt = null; tSec = s; document.getElementById("timerBtn").textContent = "START"; syncTimer(); }
+function resetTimer() { setTimer(90); }
+function startStopTimer() {
+  if (tInt) { clearInterval(tInt); tInt = null; document.getElementById("timerBtn").textContent = "START"; return; }
+  document.getElementById("timerBtn").textContent = "PAUSE";
+  tInt = setInterval(() => {
+    if (tSec > 0) { tSec--; syncTimer(); }
+    else { clearInterval(tInt); tInt = null; document.getElementById("timerBtn").textContent = "START"; }
+  }, 1000);
+}
+
+function switchTab(tab) {
+  ["workout","progress","timer"].forEach(t => {
+    document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
+    document.getElementById(`nav-${t}`).classList.toggle("active", t === tab);
+  });
+  if (tab === "progress") updateStats();
+}
+
+renderHeader(); renderDays(); renderExercises(); updateStats(); syncTimer();
+</script>
+</body>
+</html>
