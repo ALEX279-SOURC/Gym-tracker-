@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#070d18">
-  <title>456∞ Fitness Tracker · v1.1</title>
+  <title>456∞ Fitness Tracker</title>
   <style>
     :root {
       --bg: #070d18;
@@ -17,11 +17,10 @@
       --muted: #91a7bf;
       --green: #53dfa2;
       --yellow: #ffd166;
+      --red: #ff496e;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -29,40 +28,192 @@
       color: var(--text);
       font: 15px system-ui, -apple-system, Segoe UI, sans-serif;
       padding-bottom: 86px;
+      overflow-x: hidden;
     }
 
+    /* ===== 1. SCI-FI LOADING OVERLAY ===== */
+    #loaderScreen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #0e223d 0%, #050911 70%);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity .5s ease, visibility .5s ease;
+    }
+    #loaderScreen.hide-overlay {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .loader-ring {
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      border: 3px solid #16304f;
+      border-top: 3px solid var(--cyan);
+      border-right: 3px solid var(--blue);
+      box-shadow: 0 0 28px #35b8ff55, inset 0 0 18px #35b8ff33;
+      animation: spin 1.1s linear infinite;
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+    .loader-core {
+      position: absolute;
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #fff;
+      text-shadow: 0 0 14px var(--blue);
+    }
+    .loader-core span { color: var(--cyan); }
+    .loader-text {
+      margin-top: 22px;
+      font-size: 12px;
+      letter-spacing: 3px;
+      color: var(--cyan);
+      text-transform: uppercase;
+      font-weight: 800;
+    }
+    .loader-bar {
+      width: 220px;
+      height: 5px;
+      background: #14253b;
+      border-radius: 9px;
+      overflow: hidden;
+      margin-top: 12px;
+      border: 1px solid #244568;
+    }
+    .loader-bar i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #1499df, #78e2ff);
+      box-shadow: 0 0 12px #78e2ff;
+      transition: width .2s ease;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ===== 2. SCI-FI FLIP AUTH OVERLAY ===== */
+    #authScreen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, #122a47 0%, #060b14 70%);
+      z-index: 9990;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      perspective: 1200px;
+    }
+    #authScreen.hide-overlay { display: none; }
+    .flip-wrap {
+      width: 100%;
+      max-width: 370px;
+      height: 360px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform .65s cubic-bezier(.4, .2, .2, 1);
+    }
+    .flip-wrap.flipped { transform: rotateY(180deg); }
+    .auth-card {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      background: linear-gradient(155deg, #102038, #091322);
+      border: 1px solid #2e5d84;
+      box-shadow: 0 0 36px #1888d42e, inset 0 0 18px #35b8ff14;
+      border-radius: 22px;
+      padding: 26px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .auth-card.back { transform: rotateY(180deg); }
+    .auth-card h2 {
+      margin: 4px 0 6px;
+      font-size: 22px;
+      letter-spacing: 1px;
+      color: #fff;
+    }
+    .auth-card p {
+      margin: 0 0 16px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .auth-switch {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--cyan);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    /* ===== SCI-FI MODAL POPUP ===== */
+    #sciModal {
+      position: fixed;
+      inset: 0;
+      background: #03070ecc;
+      backdrop-filter: blur(6px);
+      z-index: 10000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    #sciModal.show { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 340px;
+      background: linear-gradient(160deg, #122640, #0a1424);
+      border: 1px solid var(--cyan);
+      box-shadow: 0 0 32px #35b8ff44;
+      border-radius: 18px;
+      padding: 22px;
+      text-align: center;
+      animation: popIn .25s ease;
+    }
+    .modal-box.success { border-color: var(--green); box-shadow: 0 0 32px #53dfa244; }
+    .modal-box h3 { margin: 0 0 8px; font-size: 20px; letter-spacing: 1px; }
+    .modal-box p { margin: 0 0 16px; font-size: 13px; color: #c5dbf0; line-height: 1.5; }
+    @keyframes popIn { from { transform: scale(.86); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+    /* ===== HEADER / NAVBAR ===== */
     header {
-      padding: 22px 18px 14px;
+      padding: 16px 18px 14px;
       position: sticky;
       top: 0;
       background: #080f1bef;
       backdrop-filter: blur(12px);
       z-index: 5;
       border-bottom: 1px solid #1d3048;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { font-size: 22px; font-weight: 900; letter-spacing: 1px; }
+    .brand span { color: var(--blue); }
+    .tag { font-size: 10px; color: var(--muted); letter-spacing: 1.8px; margin-top: 2px; }
+    .profile-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #163656, #0d1d31);
+      border: 1px solid #35b8ff;
+      color: var(--cyan);
+      font-size: 18px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      box-shadow: 0 0 12px #35b8ff33;
+      cursor: pointer;
     }
 
-    .brand {
-      font-size: 22px;
-      font-weight: 900;
-      letter-spacing: 1px;
-    }
-
-    .brand span {
-      color: var(--blue);
-    }
-
-    .tag {
-      font-size: 11px;
-      color: var(--muted);
-      letter-spacing: 2px;
-      margin-top: 3px;
-    }
-
-    main {
-      max-width: 850px;
-      margin: auto;
-      padding: 16px;
-    }
+    main { max-width: 850px; margin: auto; padding: 16px; }
 
     .hero {
       background: linear-gradient(135deg, #102943, #101b2b 60%, #142c43);
@@ -72,63 +223,25 @@
       margin-bottom: 15px;
       box-shadow: 0 14px 36px #0005;
     }
+    .hero h1 { font-size: 24px; margin: 5px 0; }
+    .hero p { color: #b7cbe0; margin: 5px 0 14px; }
+    .eyebrow { color: var(--cyan); font-size: 11px; font-weight: 800; letter-spacing: 2px; }
 
-    .hero h1 {
-      font-size: 24px;
-      margin: 5px 0;
-    }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 
-    .hero p {
-      color: #b7cbe0;
-      margin: 5px 0 14px;
-    }
-
-    .eyebrow {
-      color: var(--cyan);
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 2px;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .stat,
-    .card {
+    .stat, .card {
       background: linear-gradient(160deg, #132238, #0e1928);
       border: 1px solid var(--line);
       border-radius: 16px;
       padding: 14px;
     }
+    .stat small, .muted { color: var(--muted); }
+    .stat strong { display: block; font-size: 24px; margin-top: 4px; }
 
-    .stat small,
-    .muted {
-      color: var(--muted);
-    }
+    .section { margin: 20px 0 10px; display: flex; align-items: center; justify-content: space-between; }
+    .section h2 { font-size: 17px; margin: 0; }
 
-    .stat strong {
-      display: block;
-      font-size: 24px;
-      margin-top: 4px;
-    }
-
-    .section {
-      margin: 20px 0 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .section h2 {
-      font-size: 17px;
-      margin: 0;
-    }
-
-    button,
-    .btn {
+    button, .btn {
       background: linear-gradient(135deg, #1499df, #2563eb);
       color: white;
       border: 0;
@@ -137,18 +250,8 @@
       font-weight: 750;
       cursor: pointer;
     }
-
-    button.secondary {
-      background: #1b2b40;
-      border: 1px solid #344b66;
-      color: #d9eaff;
-    }
-
-    button.ghost {
-      background: transparent;
-      border: 1px solid #35516d;
-      color: #b9dfff;
-    }
+    button.secondary { background: #1b2b40; border: 1px solid #344b66; color: #d9eaff; }
+    button.ghost { background: transparent; border: 1px solid #35516d; color: #b9dfff; }
 
     .tabs {
       position: fixed;
@@ -162,7 +265,6 @@
       padding: 7px 4px calc(7px + env(safe-area-inset-bottom));
       z-index: 9;
     }
-
     .tabs button {
       background: none;
       color: #8fa8c1;
@@ -170,35 +272,14 @@
       font-size: 10px;
       border-radius: 9px;
     }
+    .tabs button.active { background: #123252; color: #72d4ff; }
+    .tabs b { display: block; font-size: 18px; margin-bottom: 2px; }
 
-    .tabs button.active {
-      background: #123252;
-      color: #72d4ff;
-    }
+    .page { display: none; }
+    .page.active { display: block; }
 
-    .tabs b {
-      display: block;
-      font-size: 18px;
-      margin-bottom: 2px;
-    }
-
-    .page {
-      display: none;
-    }
-
-    .page.active {
-      display: block;
-    }
-
-    .row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .between {
-      justify-content: space-between;
-    }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .between { justify-content: space-between; }
 
     .field {
       width: 100%;
@@ -210,52 +291,83 @@
       margin: 5px 0 10px;
       font: inherit;
     }
+    label { font-size: 12px; color: #a9bfd4; font-weight: 700; }
 
-    label {
-      font-size: 12px;
-      color: #a9bfd4;
-      font-weight: 700;
-    }
-
-    .exercise {
+    /* ===== PHOTO 1 STYLE LEVEL CARDS ===== */
+    .level-picker {
       display: flex;
-      align-items: center;
+      flex-direction: column;
       gap: 12px;
-      margin: 8px 0;
+      margin: 12px 0;
     }
+    .level-card {
+      background: #17202c;
+      border: 1px solid #29384a;
+      border-radius: 16px;
+      padding: 18px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      cursor: pointer;
+      transition: transform .15s, border-color .15s, background .15s;
+    }
+    .level-card:hover, .level-card.selected {
+      border-color: var(--cyan);
+      background: #172a40;
+      transform: translateY(-1px);
+    }
+    .bolts { font-size: 16px; letter-spacing: 1px; white-space: nowrap; margin-top: 2px; }
+    .bolts .on { color: #fff; }
+    .bolts .off { color: #47586c; }
+    .level-card h3 { margin: 0 0 4px; font-size: 17px; color: #fff; }
+    .level-card p { margin: 0; font-size: 12px; color: #9db0c5; line-height: 1.4; }
 
+    /* ===== PHOTO 2 STYLE MUSCLE GROUP LIST ===== */
+    .muscle-heading {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: var(--cyan);
+      margin: 16px 0 6px;
+      text-transform: uppercase;
+      border-bottom: 1px solid #1f334a;
+      padding-bottom: 4px;
+    }
+    .exercise { display: flex; align-items: center; gap: 12px; margin: 8px 0; }
     .thumb {
-      width: 65px;
-      height: 65px;
+      width: 58px;
+      height: 58px;
       flex-shrink: 0;
       border-radius: 13px;
       background: linear-gradient(145deg, #153b5b, #101827);
       display: grid;
       place-items: center;
-      font-size: 28px;
+      font-size: 25px;
       border: 1px solid #31516c;
     }
-
-    .exercise h3 {
-      font-size: 14px;
-      margin: 0 0 4px;
-    }
-
-    .exercise p {
-      font-size: 11px;
-      color: var(--muted);
-      margin: 0;
-    }
+    .exercise h3 { font-size: 14px; margin: 0 0 3px; }
+    .exercise p { font-size: 11px; color: var(--muted); margin: 0; }
 
     .pill {
       display: inline-block;
       border: 1px solid #2d5271;
       color: #8fddff;
-      padding: 4px 8px;
+      padding: 3px 8px;
       border-radius: 30px;
       font-size: 10px;
       margin: 3px 3px 0 0;
     }
+
+    /* ===== SVG CHARTS ===== */
+    .chart-box {
+      width: 100%;
+      background: #0a1421;
+      border: 1px solid #20344b;
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 8px;
+    }
+    .chart-box svg { width: 100%; height: 150px; display: block; }
 
     .visual {
       height: 285px;
@@ -268,324 +380,141 @@
       place-items: center;
       margin: 10px 0;
     }
-
-    .visual.video-mode {
-      background: #000;
-    }
-
+    .visual.video-mode { background: #000; }
     .figure {
-      height: 190px;
-      width: 110px;
-      position: relative;
+      height: 190px; width: 110px; position: relative;
       filter: drop-shadow(0 8px 10px #0008);
       animation: lift 2.2s ease-in-out infinite alternate;
       transform-style: preserve-3d;
     }
-
     .head {
-      position: absolute;
-      top: 3px;
-      left: 43px;
-      width: 25px;
-      height: 29px;
+      position: absolute; top: 3px; left: 43px; width: 25px; height: 29px;
       border-radius: 45% 45% 40% 40%;
       background: linear-gradient(90deg, #b97854, #f0bd91, #a9674b);
     }
-
     .torso {
-      position: absolute;
-      top: 32px;
-      left: 20px;
-      width: 70px;
-      height: 75px;
+      position: absolute; top: 32px; left: 20px; width: 70px; height: 75px;
       background: linear-gradient(90deg, #a75d43, #efb184 48%, #a75d43);
       clip-path: polygon(18% 0, 82% 0, 100% 18%, 82% 55%, 75% 100%, 25% 100%, 18% 55%, 0 18%);
     }
-
     .arm {
-      position: absolute;
-      top: 39px;
-      width: 18px;
-      height: 67px;
-      border-radius: 14px;
+      position: absolute; top: 39px; width: 18px; height: 67px; border-radius: 14px;
       background: linear-gradient(90deg, #a55f45, #edb48b, #a55f45);
       transform-origin: top center;
     }
-
-    .arm.l {
-      left: 8px;
-      transform: rotate(14deg);
-      animation: armL 2.2s ease-in-out infinite alternate;
-    }
-
-    .arm.r {
-      right: 8px;
-      transform: rotate(-14deg);
-      animation: armR 2.2s ease-in-out infinite alternate;
-    }
-
+    .arm.l { left: 8px; transform: rotate(14deg); animation: armL 2.2s ease-in-out infinite alternate; }
+    .arm.r { right: 8px; transform: rotate(-14deg); animation: armR 2.2s ease-in-out infinite alternate; }
     .legs {
-      position: absolute;
-      top: 100px;
-      left: 31px;
-      width: 48px;
-      height: 86px;
-      border-left: 18px solid #263b55;
-      border-right: 18px solid #263b55;
+      position: absolute; top: 100px; left: 31px; width: 48px; height: 86px;
+      border-left: 18px solid #263b55; border-right: 18px solid #263b55;
       border-radius: 0 0 9px 9px;
     }
-
     .equipment {
-      position: absolute;
-      bottom: 25px;
-      width: 78%;
-      height: 5px;
-      background: #8da9c3;
-      box-shadow: 0 0 12px #49caff;
+      position: absolute; bottom: 25px; width: 78%; height: 5px;
+      background: #8da9c3; box-shadow: 0 0 12px #49caff;
     }
-
-    .equipment:before,
-    .equipment:after {
-      content: "";
-      position: absolute;
-      width: 9px;
-      height: 48px;
-      bottom: 0;
-      background: #57718a;
+    .equipment:before, .equipment:after {
+      content: ""; position: absolute; width: 9px; height: 48px; bottom: 0; background: #57718a;
     }
-
-    .equipment:before {
-      left: 8px;
-    }
-
-    .equipment:after {
-      right: 8px;
-    }
-
-    .visual.back .torso {
-      background: linear-gradient(90deg, #9e5945, #d99a75, #9e5945);
-    }
-
-    .visual.side .figure {
-      transform: scaleX(.55);
-    }
-
-    .visual.side .torso {
-      clip-path: polygon(25% 0, 80% 5%, 100% 30%, 85% 100%, 20% 100%, 0 20%);
-    }
-
+    .equipment:before { left: 8px; }
+    .equipment:after { right: 8px; }
+    .visual.back .torso { background: linear-gradient(90deg, #9e5945, #d99a75, #9e5945); }
+    .visual.side .figure { transform: scaleX(.55); }
     .visual .label {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      color: #bdeaff;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 1px;
-      z-index: 2;
-      pointer-events: none;
-      text-shadow: 0 1px 4px #000;
+      position: absolute; top: 12px; left: 12px; color: #bdeaff; font-size: 11px;
+      font-weight: 800; letter-spacing: 1px; z-index: 2; pointer-events: none; text-shadow: 0 1px 4px #000;
     }
-
-    .demo-controls {
-      display: flex;
-      gap: 7px;
-      flex-wrap: wrap;
-      margin: 8px 0;
-    }
-
-    .demo-controls button {
-      padding: 8px 10px;
-      font-size: 11px;
-    }
-
+    .demo-controls { display: flex; gap: 7px; flex-wrap: wrap; margin: 8px 0; }
+    .demo-controls button { padding: 8px 10px; font-size: 11px; }
     .demo-stage {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 18px;
-      width: 100%;
-      height: 100%;
-      padding-top: 22px;
+      display: flex; align-items: center; justify-content: center;
+      gap: 18px; width: 100%; height: 100%; padding-top: 22px;
     }
+    .anatomy { width: 160px; height: 220px; filter: drop-shadow(0 8px 14px #0008); }
+    .anatomy .skin { fill: #b77c62; stroke: #e5b39a; stroke-width: 1.5; }
+    .anatomy .muscle { fill: #29435d; stroke: #6384a4; stroke-width: 1.2; }
+    .anatomy .target { fill: #ff496e; stroke: #ff9aae; stroke-width: 1.5; filter: drop-shadow(0 0 5px #ff496e); }
+    .anatomy .detail { fill: none; stroke: #e9b99f; stroke-width: 1.3; opacity: .8; }
+    .visual.anatomy-mode { background: radial-gradient(ellipse at 50% 55%, #38263d, #0a1523 68%); }
+    .visual.anatomy-mode .figure { display: none; }
+    .visual.anatomy-mode .anatomy { display: block; }
+    .visual.trainer-mode .anatomy { display: none; }
+    .visual.video-mode .demo-stage, .visual.video-mode .equipment { display: none; }
+    .visual.video-mode video { display: block; }
+    .visual video { display: none; width: 100%; height: 100%; object-fit: contain; background: #000; border: 0; outline: none; }
+    .phase { font-size: 11px; color: #b8d9f1; margin: 4px 0; }
+    .repbox { display: flex; align-items: center; gap: 8px; }
+    .repbox strong { font-size: 20px; color: #7cdbff; }
+    @keyframes lift { from { translate: 0 2px; } to { translate: 0 -3px; } }
+    @keyframes armL { from { transform: rotate(18deg); } to { transform: rotate(-36deg); } }
+    @keyframes armR { from { transform: rotate(-18deg); } to { transform: rotate(36deg); } }
 
-    .anatomy {
-      width: 160px;
-      height: 220px;
-      filter: drop-shadow(0 8px 14px #0008);
-    }
+    .muscles { display: flex; gap: 7px; flex-wrap: wrap; }
+    .muscle { background: #39202a; color: #ff9cae; border: 1px solid #8e3e54; border-radius: 8px; padding: 6px 9px; font-size: 11px; }
 
-    .anatomy .skin {
-      fill: #b77c62;
-      stroke: #e5b39a;
-      stroke-width: 1.5;
-    }
-
-    .anatomy .muscle {
-      fill: #29435d;
-      stroke: #6384a4;
-      stroke-width: 1.2;
-    }
-
-    .anatomy .target {
-      fill: #ff496e;
-      stroke: #ff9aae;
-      stroke-width: 1.5;
-      filter: drop-shadow(0 0 5px #ff496e);
-    }
-
-    .anatomy .detail {
-      fill: none;
-      stroke: #e9b99f;
-      stroke-width: 1.3;
-      opacity: .8;
-    }
-
-    .visual.anatomy-mode {
-      background: radial-gradient(ellipse at 50% 55%, #38263d, #0a1523 68%);
-    }
-
-    .visual.anatomy-mode .figure {
-      display: none;
-    }
-
-    .visual.anatomy-mode .anatomy {
-      display: block;
-    }
-
-    .visual.trainer-mode .anatomy {
-      display: none;
-    }
-
-    .visual.video-mode .demo-stage,
-    .visual.video-mode .equipment {
-      display: none;
-    }
-
-    .visual.video-mode video {
-      display: block;
-    }
-
-    .visual video {
-      display: none;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      background: #000;
-      border: 0;
-      outline: none;
-    }
-
-    .phase {
-      font-size: 11px;
-      color: #b8d9f1;
-      margin: 4px 0;
-    }
-
-    .repbox {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .repbox strong {
-      font-size: 20px;
-      color: #7cdbff;
-    }
-
-    @keyframes lift {
-      from {
-        translate: 0 2px;
-      }
-      to {
-        translate: 0 -3px;
-      }
-    }
-
-    @keyframes armL {
-      from {
-        transform: rotate(18deg);
-      }
-      to {
-        transform: rotate(-36deg);
-      }
-    }
-
-    @keyframes armR {
-      from {
-        transform: rotate(-18deg);
-      }
-      to {
-        transform: rotate(36deg);
-      }
-    }
-
-    .muscles {
-      display: flex;
-      gap: 7px;
-      flex-wrap: wrap;
-    }
-
-    .muscle {
-      background: #39202a;
-      color: #ff9cae;
-      border: 1px solid #8e3e54;
-      border-radius: 8px;
-      padding: 6px 9px;
-      font-size: 11px;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-    }
-
-    td,
-    th {
-      padding: 9px 5px;
-      border-bottom: 1px solid #263a50;
-      text-align: left;
-    }
-
-    th {
-      color: #9db5cc;
-    }
-
-    .progress {
-      height: 8px;
-      background: #25364b;
-      border-radius: 9px;
-      overflow: hidden;
-    }
-
-    .progress i {
-      display: block;
-      height: 100%;
-      background: linear-gradient(90deg, #158bd2, #65dcff);
-      width: 0;
-    }
-
-    small.note {
-      color: #8ea6bd;
-      font-size: 11px;
-      line-height: 1.5;
-    }
-
-    .hide {
-      display: none !important;
-    }
+    .progress { height: 8px; background: #25364b; border-radius: 9px; overflow: hidden; }
+    .progress i { display: block; height: 100%; background: linear-gradient(90deg, #158bd2, #65dcff); width: 0; }
+    small.note { color: #8ea6bd; font-size: 11px; line-height: 1.5; }
+    .hide { display: none !important; }
   </style>
 </head>
 <body>
 
+  <!-- 1. SCI-FI LOADING SCREEN -->
+  <div id="loaderScreen">
+    <div class="loader-ring">
+      <div class="loader-core">456<span>∞</span></div>
+    </div>
+    <div class="loader-text" id="loaderStatus">INITIALIZING SYSTEM...</div>
+    <div class="loader-bar"><i id="loaderFill"></i></div>
+  </div>
+
+  <!-- 2. SCI-FI FLIP LOGIN / REGISTER -->
+  <div id="authScreen" class="hide-overlay">
+    <div class="flip-wrap" id="flipCard">
+      <!-- LOGIN FRONT -->
+      <div class="auth-card front">
+        <div class="eyebrow">SYSTEM ACCESS</div>
+        <h2>PLAYER LOGIN</h2>
+        <p>Enter your registered name to unlock your training command center.</p>
+        <label>Player Name</label>
+        <input class="field" id="loginName" placeholder="e.g. Amish">
+        <button onclick="handleLogin()">LOGIN TO SYSTEM</button>
+        <div class="auth-switch" onclick="flipAuth(true)">New player? Register account ↻</div>
+      </div>
+      <!-- REGISTER BACK -->
+      <div class="auth-card back">
+        <div class="eyebrow">NEW OPERATIVE</div>
+        <h2>REGISTER PLAYER</h2>
+        <p>Create your profile using only your name. Progress saves locally.</p>
+        <label>Player Name</label>
+        <input class="field" id="regName" placeholder="Enter your name">
+        <button onclick="handleRegister()">CREATE ACCOUNT</button>
+        <div class="auth-switch" onclick="flipAuth(false)">Already registered? Login ↻</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCI-FI POPUP MODAL -->
+  <div id="sciModal">
+    <div class="modal-box" id="sciModalBox">
+      <h3 id="sciModalTitle">SYSTEM ALERT</h3>
+      <p id="sciModalMsg"></p>
+      <button onclick="closeModal()">ACKNOWLEDGE</button>
+    </div>
+  </div>
+
+  <!-- 3. HEADER / NAVBAR (Removed v1.1 line + Right Profile Icon) -->
   <header>
-    <div class="brand">456<span>∞</span> FITNESS</div>
-    <div class="tag">YOUR BODY · YOUR STRENGTH · YOUR PROGRESS</div>
-    <div class="tag" style="color:#55caff;margin-top:6px">INTERACTIVE TRAINING SYSTEM · v1.1</div>
+    <div>
+      <div class="brand">456<span>∞</span> FITNESS</div>
+      <div class="tag">YOUR BODY · YOUR STRENGTH · YOUR PROGRESS</div>
+    </div>
+    <button class="profile-btn" title="Profile & Analytics" onclick="showPage('profile')">👤</button>
   </header>
 
   <main>
+    <!-- 4. HOME / DASHBOARD (Unchanged) -->
     <section id="dashboard" class="page active">
       <div class="hero">
         <div class="eyebrow">PERSONAL FITNESS COMMAND CENTER</div>
@@ -642,14 +571,16 @@
       </div>
     </section>
 
+    <!-- 5. WORKOUT (DAY-WISE AUTO + MISSION COMPLETE) -->
     <section id="workout" class="page">
       <div class="section">
-        <h2>Today's workout</h2>
+        <h2 id="todayMissionTitle">Today's Mission</h2>
         <button class="ghost" onclick="addWorkout()">Finish &amp; save</button>
       </div>
+      <div class="card" id="dayPlanCard" style="margin-bottom:12px"></div>
       <div class="card">
         <label>Workout name</label>
-        <input class="field" id="workoutName" value="Beginner Foundation" placeholder="e.g. Push day">
+        <input class="field" id="workoutName" value="" placeholder="e.g. Push day">
         <label>Choose exercise</label>
         <select class="field" id="workoutExercise"></select>
         <div class="grid">
@@ -682,6 +613,41 @@
       </div>
     </section>
 
+    <!-- 6. EXERCISE LIBRARY (PHOTO 1 LEVEL PICKER + PHOTO 2 MUSCLE GROUPS) -->
+    <section id="library" class="page">
+      <div class="section">
+        <h2>What's your fitness level?</h2>
+      </div>
+      <div class="level-picker" id="levelPicker">
+        <div class="level-card selected" data-level="Beginner" onclick="selectLevel('Beginner')">
+          <div class="bolts"><span class="on">⚡</span><span class="off">⚡⚡</span></div>
+          <div>
+            <h3>Beginner</h3>
+            <p>Less than 6 months of experience</p>
+          </div>
+        </div>
+        <div class="level-card" data-level="Intermediate" onclick="selectLevel('Intermediate')">
+          <div class="bolts"><span class="on">⚡⚡</span><span class="off">⚡</span></div>
+          <div>
+            <h3>Intermediate</h3>
+            <p>More than 6 months and less than 2 years of experience</p>
+          </div>
+        </div>
+        <div class="level-card" data-level="Advanced" onclick="selectLevel('Advanced')">
+          <div class="bolts"><span class="on">⚡⚡⚡</span></div>
+          <div>
+            <h3>Advanced</h3>
+            <p>More than 2 years of experience</p>
+          </div>
+        </div>
+      </div>
+
+      <input class="field" id="searchExercise" placeholder="Search exercise, muscle or equipment…" oninput="renderLibrary()">
+      <div id="libraryList"></div>
+      <div id="exerciseDetail" class="card hide"></div>
+    </section>
+
+    <!-- 7. WEIGHT GAIN TRACKER (ENTRY UP + GRAPH BELOW) -->
     <section id="weight" class="page">
       <div class="section">
         <h2>Weight gain tracker</h2>
@@ -695,6 +661,13 @@
       </div>
 
       <div class="section">
+        <h2>Weight progress graph</h2>
+      </div>
+      <div class="card">
+        <div class="chart-box" id="weightChartBox"></div>
+      </div>
+
+      <div class="section">
         <h2>Weight history</h2>
       </div>
       <div id="weightHistory" class="card">
@@ -702,13 +675,14 @@
       </div>
     </section>
 
+    <!-- 8. LOADS TRACKER (ENTRY UP + GRAPH BELOW) -->
     <section id="loads" class="page">
       <div class="section">
         <h2>Progressive overload</h2>
       </div>
       <div class="card">
         <label>Exercise</label>
-        <select id="loadExercise" class="field"></select>
+        <select id="loadExercise" class="field" onchange="renderLoadChart()"></select>
         <div class="grid">
           <div>
             <label>Weight (kg)</label>
@@ -724,27 +698,56 @@
       </div>
 
       <div class="section">
+        <h2>Load progress graph</h2>
+      </div>
+      <div class="card">
+        <div class="chart-box" id="loadChartBox"></div>
+      </div>
+
+      <div class="section">
         <h2>Load records</h2>
       </div>
       <div id="loadHistory" class="card">No records yet.</div>
     </section>
 
-    <section id="library" class="page">
+    <!-- PROFILE PAGE (FULL PROGRESS + GRAPHS + LEVEL + DAILY WEIGHT) -->
+    <section id="profile" class="page">
+      <div class="hero">
+        <div class="eyebrow">OPERATIVE PROFILE</div>
+        <h1 id="profName">Player</h1>
+        <p>Fitness Level: <b style="color:var(--cyan)" id="profLevel">Beginner</b></p>
+        <button class="ghost" onclick="logoutUser()">Switch / Logout Account</button>
+      </div>
+
+      <div class="grid">
+        <div class="stat">
+          <small>Total Missions</small>
+          <strong id="profWorkouts">0</strong>
+          <small>Completed workouts</small>
+        </div>
+        <div class="stat">
+          <small>Current Weight</small>
+          <strong id="profWeight">— kg</strong>
+          <small id="profWeightDiff">Daily tracking</small>
+        </div>
+      </div>
+
       <div class="section">
-        <h2>Exercise &amp; equipment guide</h2>
+        <h2>Daily weight gain graph</h2>
       </div>
-      <div class="demo-controls" id="levelFilters">
-        <button class="secondary" data-level="All" onclick="setLevelFilter('All')">All</button>
-        <button class="ghost" data-level="Warm-Up" onclick="setLevelFilter('Warm-Up')">Warm-Up</button>
-        <button class="ghost" data-level="Beginner" onclick="setLevelFilter('Beginner')">Beginner</button>
-        <button class="ghost" data-level="Intermediate" onclick="setLevelFilter('Intermediate')">Intermediate</button>
-        <button class="ghost" data-level="Advanced" onclick="setLevelFilter('Advanced')">Advanced</button>
+      <div class="card">
+        <div class="chart-box" id="profWeightChart"></div>
       </div>
-      <input class="field" id="searchExercise" placeholder="Search exercise, level, muscle or equipment…" oninput="renderLibrary()">
-      <div id="libraryList"></div>
-      <div id="exerciseDetail" class="card hide"></div>
+
+      <div class="section">
+        <h2>Workout consistency graph</h2>
+      </div>
+      <div class="card">
+        <div class="chart-box" id="profWorkoutChart"></div>
+      </div>
     </section>
 
+    <!-- DIET -->
     <section id="diet" class="page">
       <div class="section">
         <h2>Diet &amp; protein tracker</h2>
@@ -770,9 +773,9 @@
         <strong id="proteinTotal">0 g protein</strong>
       </div>
       <div id="foodList" class="card">No meals added today.</div>
-      <small class="note">For healthy weight gain, aim for a consistent calorie surplus and adequate protein. Targets should be adjusted to your body weight, activity and health.</small>
     </section>
 
+    <!-- HISTORY -->
     <section id="history" class="page">
       <div class="section">
         <h2>Training history</h2>
@@ -795,9 +798,6 @@
         <button class="secondary" onclick="exportData()">Export backup (JSON)</button>
         <button class="ghost" onclick="document.getElementById('importFile').click()">Import backup</button>
         <input id="importFile" type="file" accept="application/json" class="hide" onchange="importData(event)">
-        <p>
-          <small class="note">Data is saved in this browser on this device. Export backups regularly. Clearing browser data may erase records. Cloud sync/login is not enabled in this standalone MVP.</small>
-        </p>
       </div>
     </section>
   </main>
@@ -811,1349 +811,277 @@
   </nav>
 
   <script>
-    const exercises = [
-      // === GLOBAL & MUSCLE-SPECIFIC WARM-UPS ===
-      {
-        level: "Warm-Up",
-        name: "Arm Circles & Shoulder Dislocates",
-        muscle: "Shoulders / Mobility",
-        secondary: "Upper back, chest",
-        equipment: "PVC Pipe / Resistance Band",
-        setup: "Stand tall with feet hip-width apart and hold the pipe/band wide.",
-        settings: "Use light tension; keep movements smooth and pain-free.",
-        cues: "10 forward/backward arm circles, then 10 slow shoulder dislocates.",
-        mistakes: "Forcing the range, arching lower back.",
-        sets: "2 × 10",
-        type: "Warm-up",
-        emoji: "🔥",
-        videoId: ""
-      },
-      {
-        level: "Warm-Up",
-        name: "Torso Twists & Cat-Cow Stretch",
-        muscle: "Core / Spine",
-        secondary: "Lower back, hips",
-        equipment: "Yoga Mat",
-        setup: "Start standing for torso twists; move to hands and knees on mat for Cat-Cow.",
-        settings: "No load needed; focus on breathing.",
-        cues: "Alternate arching and rounding the spine slowly with each breath.",
-        mistakes: "Rushing reps, holding breath.",
-        sets: "1–2 mins",
-        type: "Warm-up",
-        emoji: "🧘",
-        videoId: ""
-      },
-      {
-        level: "Warm-Up",
-        name: "Wrist, Hip Circles & Scapular Activation",
-        muscle: "Joints & Scapula",
-        secondary: "Forearms, lats, core",
-        equipment: "Pull-up Bar / Floor",
-        setup: "Rotate wrists and hips, then perform scapular pull-ups or push-ups.",
-        settings: "Bodyweight only.",
-        cues: "Depress and retract shoulder blades smoothly without bending elbows.",
-        mistakes: "Bending elbows, shrugging into ears.",
-        sets: "2 × 10",
-        type: "Warm-up",
-        emoji: "⚡",
-        videoId: ""
-      },
-      {
-        level: "Warm-Up",
-        name: "Light Cardio Warm-Up",
-        muscle: "Full Body",
-        secondary: "Cardiovascular",
-        equipment: "Treadmill / Cross Trainer / Rowing Machine",
-        setup: "Brisk walk or light steady pace before lifting.",
-        settings: "Easy conversational pace (3–5 mins).",
-        cues: "Raise body temperature and heart rate without causing fatigue.",
-        mistakes: "Going too fast before strength training.",
-        sets: "3–5 mins",
-        type: "Warm-up",
-        emoji: "🏃",
-        videoId: ""
-      },
-      {
-        level: "Warm-Up",
-        name: "Chest Day Warm-Up Sets",
-        muscle: "Chest",
-        secondary: "Shoulders, triceps",
-        equipment: "Resistance Band + Empty Bar / Light Dumbbells",
-        setup: "Perform band pull-aparts followed by light chest press.",
-        settings: "Very light weight for activation.",
-        cues: "1 set light band pull-aparts + 1 set empty bar/light DB press (15 reps).",
-        mistakes: "Using heavy working weight on warm-up.",
-        sets: "2 × 15",
-        type: "Warm-up",
-        emoji: "🔥",
-        videoId: ""
-      },
-      {
-        level: "Warm-Up",
-        name: "Back Day Warm-Up Sets",
-        muscle: "Back",
-        secondary: "Lats, biceps",
-        equipment: "Pull-up Bar + Lat Pulldown Machine",
-        setup: "Hang from pull-up bar for scapular pulls, then sit at lat pulldown.",
-        settings: "Light stack weight.",
-        cues: "1 set scapular pull-ups (10 reps) + 1 set light lat pulldown (15 reps).",
-        mistakes: "Using momentum.",
-        sets: "1×10 + 1×15",
-        type: "Warm-up",
-        emoji: "🔥",
-        videoId: ""
-      },
-      {
-        level: "Warm-Up",
-        name: "Shoulder Day Warm-Up Sets",
-        muscle: "Shoulders",
-        secondary: "Rotator cuff",
-        equipment: "Cable Machine / Light Dumbbells",
-        setup: "Keep elbow tucked to side for cable external rotations.",
-        settings: "Lightest cable pin or 2 kg dumbbells.",
-        cues: "1 set external rotations (12/side) + 1 set light front/lateral raise (12 reps).",
-        mistakes: "Swinging arms.",
-        sets: "2 × 12",
-        type: "Warm-up",
-        emoji: "🔥",
-        videoId: ""
-      },
-      {
-        level: "Warm-Up",
-        name: "Leg Day Warm-Up Sets",
-        muscle: "Legs",
-        secondary: "Hips, glutes",
-        equipment: "Bodyweight + Leg Press Machine",
-        setup: "Hold support for leg swings; then do bodyweight squats and light leg press.",
-        settings: "Empty/light sled on leg press.",
-        cues: "Leg swings (front/side) + bodyweight squats (15) + light leg press (15).",
-        mistakes: "Bouncing at the bottom.",
-        sets: "1×15 each",
-        type: "Warm-up",
-        emoji: "🔥",
-        videoId: ""
-      },
+    /* ===== SCI-FI SOUND ENGINE (Web Audio API) ===== */
+    function playSciFiSound(type) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        const now = ctx.currentTime;
+        if (type === 'boot') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(140, now);
+          osc.frequency.exponentialRampToValueAtTime(520, now + 0.35);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+          osc.start(now); osc.stop(now + 0.4);
+        } else if (type === 'success') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.setValueAtTime(587, now + 0.12);
+          osc.frequency.setValueAtTime(880, now + 0.24);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+          osc.start(now); osc.stop(now + 0.55);
+        } else if (type === 'alert') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.setValueAtTime(180, now + 0.12);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now); osc.stop(now + 0.3);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(620, now);
+          osc.frequency.exponentialRampToValueAtTime(920, now + 0.08);
+          gain.gain.setValueAtTime(0.04, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.start(now); osc.stop(now + 0.09);
+        }
+      } catch (e) {}
+    }
 
-      // === 1. BEGINNER LEVEL ===
-      // Chest
-      {
-        level: "Beginner",
-        name: "Machine Chest Press",
-        muscle: "Chest",
-        secondary: "Triceps, anterior deltoid",
-        equipment: "Seated Chest Press Machine",
-        setup: "Adjust seat height so handles align with mid-chest; back flat against pad.",
-        settings: "Light-to-moderate pin weight; feet planted firmly.",
-        cues: "Press handles forward smoothly; pause briefly; return under control.",
-        mistakes: "Locking elbows hard, shrugging shoulders, lifting back off pad.",
-        sets: "3 × 12",
-        type: "Machine",
-        emoji: "💪",
-        videoId: ""
-      },
-      {
-        level: "Beginner",
-        name: "Pec Deck Fly (Butterfly)",
-        muscle: "Chest",
-        secondary: "Anterior deltoid",
-        equipment: "Pec Deck Machine",
-        setup: "Seat so elbows are slightly below shoulder level; chest lifted.",
-        settings: "Use a comfortable stretch setting so shoulders do not hurt.",
-        cues: "Bring arms together squeezing chest; open slowly.",
-        mistakes: "Going too far back, slamming weights.",
-        sets: "3 × 12",
-        type: "Machine",
-        emoji: "🦋",
-        videoId: ""
-      },
-      {
-        level: "Beginner",
-        name: "Incline Push-ups",
-        muscle: "Chest",
-        secondary: "Triceps, core",
-        equipment: "Flat Bench / Smith Machine Bar",
-        setup: "Hands slightly wider than shoulders on elevated bench/bar; body straight.",
-        settings: "Higher elevation makes it easier.",
-        cues: "Lower chest to edge with elbows angled 45°; push away.",
-        mistakes: "Sagging hips, flaring elbows straight out.",
-        sets: "3 × 12",
-        type: "Bodyweight",
-        emoji: "🤸",
-        videoId: ""
-      },
-      {
-        level: "Beginner",
-        name: "Flat Dumbbell Press",
-        muscle: "Chest",
-        secondary: "Triceps, anterior deltoid",
-        equipment: "Flat Bench + Dumbbells",
-        setup: "Lie flat, feet planted, shoulder blades retracted.",
-        settings: "Start with manageable dumbbells you can control evenly.",
-        cues: "Lower dumbbells near chest level; press up and slightly inward.",
-        mistakes: "Bouncing at bottom, clanging dumbbells hard at top.",
-        sets: "3 × 10–12",
-        type: "Free weight",
-        emoji: "🏋️",
-        videoId: ""
-      },
-      // Back
-      {
-        level: "Beginner",
-        name: "Wide-Grip Lat Pulldown",
-        muscle: "Back (Latissimus dorsi)",
-        secondary: "Biceps, mid-back",
-        equipment: "Lat Pulldown Cable Machine",
-        setup: "Set thigh pad snug over thighs. Sit tall with feet flat; grip outside shoulders.",
-        settings: "Pulley at top; pull bar to upper chest.",
-        cues: "Drive elbows down toward ribs; control bar upward.",
-        mistakes: "Pulling behind neck, excessive rocking, shrugging.",
-        sets: "3 × 10–12",
-        type: "Machine",
-        emoji: "⬇️",
-        videoId: "1rL6XqE2sCsCnbK4wnYucjsl5eDHjrl0y"
-      },
-      {
-        level: "Beginner",
-        name: "Seated Cable Row (Close Grip)",
-        muscle: "Back",
-        secondary: "Biceps, rear delts",
-        equipment: "Cable Rowing Machine + V-Handle",
-        setup: "Feet on platform, knees slightly bent, spine tall.",
-        settings: "Select light pin weight; keep torso upright.",
-        cues: "Pull handle to lower ribs squeezing shoulder blades; extend slowly.",
-        mistakes: "Rounding back, jerking with lower back.",
-        sets: "3 × 12",
-        type: "Cable machine",
-        emoji: "🚣",
-        videoId: ""
-      },
-      {
-        level: "Beginner",
-        name: "Machine Assisted Pull-ups",
-        muscle: "Back (Latissimus dorsi)",
-        secondary: "Biceps, core",
-        equipment: "Assisted Pull-up/Dip Machine",
-        setup: "Place knees on pad, grip bar wider than shoulders.",
-        settings: "Higher counter-weight gives more assistance.",
-        cues: "Pull chest up toward bar; lower fully with control.",
-        mistakes: "Half reps, dropping rapidly.",
-        sets: "3 × 8–10",
-        type: "Machine",
-        emoji: "↗",
-        videoId: ""
-      },
-      {
-        level: "Beginner",
-        name: "Straight-Arm Cable Pulldown",
-        muscle: "Back (Lats)",
-        secondary: "Triceps long head, core",
-        equipment: "High Cable Pulley + Straight Bar",
-        setup: "Stand back from cable, slight hinge at hips, arms straight.",
-        settings: "High pulley setting with light weight.",
-        cues: "Sweep bar down toward thighs keeping arms straight; pause.",
-        mistakes: "Bending elbows into a pushdown, swinging torso.",
-        sets: "3 × 12",
-        type: "Cable machine",
-        emoji: "🔗",
-        videoId: ""
-      },
-      // Shoulders
-      {
-        level: "Beginner",
-        name: "Machine Overhead Press",
-        muscle: "Shoulders",
-        secondary: "Triceps",
-        equipment: "Seated Shoulder Press Machine",
-        setup: "Back firmly against pad, handles at ear/shoulder height.",
-        settings: "Adjust seat so range feels comfortable on shoulders.",
-        cues: "Press upward smoothly; lower with control to ear level.",
-        mistakes: "Arching lower back, locking elbows aggressively.",
-        sets: "3 × 10–12",
-        type: "Machine",
-        emoji: "🙆",
-        videoId: ""
-      },
-      {
-        level: "Beginner",
-        name: "Dumbbell Lateral Raises",
-        muscle: "Shoulders (Side delts)",
-        secondary: "Upper traps",
-        equipment: "Dumbbells",
-        setup: "Stand tall, dumbbells at sides, slight bend in elbows.",
-        settings: "Use light dumbbells for strict form.",
-        cues: "Raise arms out to sides up to shoulder height; lower slowly.",
-        mistakes: "Swinging hips, shrugging shoulders up.",
-        sets: "3 × 12–15",
-        type: "Free weight",
-        emoji: "🦅",
-        videoId: ""
-      },
-      {
-        level: "Beginner",
-        name: "Dumbbell Front Raises",
-        muscle: "Shoulders (Front delts)",
-        secondary: "Upper chest",
-        equipment: "Dumbbells",
-        setup: "Stand upright holding dumbbells in front of thighs.",
-        settings: "Light weight; brace core.",
-        cues: "Lift arms in front to shoulder height; lower with control.",
-        mistakes: "Leaning back, using momentum.",
-        sets: "3 × 12",
-        type: "Free weight",
-        emoji: "🙌",
-        videoId: ""
-      },
-      {
-        level: "Beginner",
-        name: "Reverse Pec Deck Fly",
-        muscle: "Shoulders (Rear delts)",
-        secondary: "Upper back, rhomboids",
-        equipment: "Pec Deck Machine (Reverse setting)",
-        setup: "Face the pad, chest supported, handles at shoulder level.",
-        settings: "Arms set fully forward for reverse fly position.",
-        cues: "Open arms wide squeezing rear delts; return slowly.",
-        mistakes: "Shrugging traps, bending elbows too much.",
-        sets: "3 × 12–15",
-        type: "Machine",
-        emoji: "🦋",
-        videoId: ""
-      },
-      // Biceps
-      {
-        level: "Beginner",
-        name: "Dumbbell Bicep Curls",
-        muscle: "Biceps brachii",
-        secondary: "Brachialis, forearms",
-        equipment: "Dumbbells",
-        setup: "Stand tall, elbows pinned to sides, palms forward.",
-        settings: "Equal light-to-moderate dumbbells.",
-        cues: "Curl weights toward shoulders; squeeze; lower slowly.",
-        mistakes: "Swinging torso, elbows drifting forward.",
-        sets: "3 × 12",
-        type: "Free weight",
-        emoji: "💪",
-        videoId: ""
-      },
-      {
-        level: "Beginner",
-        name: "Cable Bicep Curls",
-        muscle: "Biceps brachii",
-        secondary: "Forearms",
-        equipment: "Low Cable Pulley + Straight/EZ Bar",
-        setup: "Stand close to low pulley, grip bar underhand, elbows tucked.",
-        settings: "Pulley at lowest pin position.",
-        cues: "Curl bar up maintaining constant cable tension; lower slowly.",
-        mistakes: "Leaning back, lifting elbows.",
-        sets: "3 × 12",
-        type: "Cable machine",
-        emoji: "🔗",
-        videoId: ""
-      },
-      {
-        level: "Beginner",
-        name: "Hammer Curls",
-        muscle: "Biceps (Brachialis)",
-        secondary: "Brachioradialis",
-        equipment: "Dumbbells",
-        setup: "Stand or sit upright. Hold dumbbells beside thighs with palms facing each other.",
-        settings: "Neutral grip throughout.",
-        cues: "Curl without rotating wrists; lower slowly.",
-        mistakes: "Swinging, shrugging shoulders, half reps.",
-        sets: "3 × 12",
-        type: "Free weight",
-        emoji: "💪",
-        videoId: "15ImO19qsgkNuoPMoLcMaB1Mvk9tJkfLb"
-      },
-      // Triceps
-      {
-        level: "Beginner",
-        name: "Rope Tricep Pushdowns",
-        muscle: "Triceps brachii",
-        secondary: "Anconeus",
-        equipment: "High Cable Pulley + Rope Attachment",
-        setup: "Set pulley at highest position; elbows tucked beside torso.",
-        settings: "Pulley: top. Attach rope.",
-        cues: "Extend elbows straight; split rope ends slightly at bottom; return slowly.",
-        mistakes: "Leaning bodyweight onto cable, elbows flaring.",
-        sets: "3 × 12",
-        type: "Cable machine",
-        emoji: "🔗",
-        videoId: "12PLMJZSV1cIBrr5WWh0seWrgT1hrez9Y"
-      },
-      {
-        level: "Beginner",
-        name: "Overhead Cable Tricep Extension",
-        muscle: "Triceps (Long head)",
-        secondary: "Core",
-        equipment: "Cable Pulley + Rope Attachment",
-        setup: "Face away from pulley in staggered stance, hands holding rope overhead.",
-        settings: "Set pulley low or mid-height.",
-        cues: "Extend forearms forward/upward keeping upper arms steady.",
-        mistakes: "Arching lower back, flaring elbows wide.",
-        sets: "3 × 12",
-        type: "Cable machine",
-        emoji: "🔗",
-        videoId: ""
-      },
-      {
-        level: "Beginner",
-        name: "Bench Dips (Knees Bent)",
-        muscle: "Triceps",
-        secondary: "Anterior deltoid, chest",
-        equipment: "Flat Bench",
-        setup: "Hands on stable bench edge, fingers forward; knees bent, hips close to bench.",
-        settings: "Use a non-slip bench; limit depth to pain-free range.",
-        cues: "Bend elbows backward; lower smoothly; press up.",
-        mistakes: "Dropping too deep, shoulders rolling forward.",
-        sets: "3 × 10",
-        type: "Bodyweight",
-        emoji: "⬇️",
-        videoId: "16GX54InYWPEPa8GlLztI5rKCf_r6uXya"
-      },
-      // Legs
-      {
-        level: "Beginner",
-        name: "Leg Press",
-        muscle: "Legs (Quadriceps + glutes)",
-        secondary: "Hamstrings, calves",
-        equipment: "45-Degree / Seated Leg Press Machine",
-        setup: "Back and hips supported. Feet shoulder-width on platform; knees track toes.",
-        settings: "Adjust seat so pelvis stays firmly against pad.",
-        cues: "Lower under control; press through whole foot without locking knees.",
-        mistakes: "Knees collapsing inward, heels lifting, locking knees.",
-        sets: "3 × 10–12",
-        type: "Machine",
-        emoji: "🦵",
-        videoId: "1LigK2po9IO8_XzYVQRFCeDAHhAmZG5Cl"
-      },
-      {
-        level: "Beginner",
-        name: "Goblet Squats",
-        muscle: "Legs (Quads + glutes)",
-        secondary: "Core, upper back",
-        equipment: "Dumbbell / Kettlebell",
-        setup: "Hold one dumbbell vertically against chest; feet slightly wider than shoulders.",
-        settings: "Light-to-moderate weight.",
-        cues: "Sit hips back and down keeping chest up; drive through feet to stand.",
-        mistakes: "Heels lifting, rounding lower back.",
-        sets: "3 × 12",
-        type: "Free weight",
-        emoji: "🏋️",
-        videoId: ""
-      },
-      {
-        level: "Beginner",
-        name: "Seated Leg Extension",
-        muscle: "Legs (Quadriceps)",
-        secondary: "None",
-        equipment: "Leg Extension Machine",
-        setup: "Align knee joint with machine pivot; ankle pad just above feet.",
-        settings: "Backrest snug against back.",
-        cues: "Extend legs fully and squeeze quads; lower slowly.",
-        mistakes: "Kicking weight up with momentum.",
-        sets: "3 × 12",
-        type: "Machine",
-        emoji: "🦵",
-        videoId: ""
-      },
-      {
-        level: "Beginner",
-        name: "Lying / Seated Leg Curl",
-        muscle: "Legs (Hamstrings)",
-        secondary: "Calves",
-        equipment: "Leg Curl Machine",
-        setup: "Align knees with machine pivot; pad at back of ankles.",
-        settings: "Keep hips pressed into pad.",
-        cues: "Curl heels toward glutes; hold briefly; return under control.",
-        mistakes: "Lifting hips off bench, rushing reps.",
-        sets: "3 × 12",
-        type: "Machine",
-        emoji: "🦵",
-        videoId: ""
-      },
-      {
-        level: "Beginner",
-        name: "Machine Calf Raises",
-        muscle: "Legs (Calves)",
-        secondary: "None",
-        equipment: "Standing / Seated Calf Raise Machine",
-        setup: "Balls of feet on platform edge, heels hanging off.",
-        settings: "Light weight to achieve full range.",
-        cues: "Lower heels for a stretch, then press up onto toes and hold.",
-        mistakes: "Bouncing reps rapidly.",
-        sets: "3 × 15",
-        type: "Machine",
-        emoji: "🦵",
-        videoId: ""
-      },
-      // Core
-      {
-        level: "Beginner",
-        name: "Forearm Plank",
-        muscle: "Core / Abs",
-        secondary: "Shoulders, glutes",
-        equipment: "Yoga Mat",
-        setup: "Forearms on mat, elbows under shoulders, body in straight line.",
-        settings: "Bodyweight timer.",
-        cues: "Brace abs and glutes; breathe steadily.",
-        mistakes: "Hips sagging or hiking high.",
-        sets: "3 × 30–45s",
-        type: "Bodyweight",
-        emoji: "🧱",
-        videoId: ""
-      },
-      {
-        level: "Beginner",
-        name: "Crunches",
-        muscle: "Core / Abs",
-        secondary: "None",
-        equipment: "Yoga Mat",
-        setup: "Lie on back, knees bent, feet flat, hands lightly by head.",
-        settings: "Bodyweight.",
-        cues: "Curl shoulders off mat by contracting abs; lower slowly.",
-        mistakes: "Pulling neck with hands.",
-        sets: "3 × 15",
-        type: "Bodyweight",
-        emoji: "🔥",
-        videoId: ""
-      },
-      {
-        level: "Beginner",
-        name: "Knee Raises (Captain's Chair)",
-        muscle: "Core / Abs",
-        secondary: "Hip flexors",
-        equipment: "Vertical Knee Raise / Dip Station",
-        setup: "Back firmly against pad, forearms resting on pads, legs hanging.",
-        settings: "Bodyweight.",
-        cues: "Lift knees toward chest curling pelvis slightly; lower slowly.",
-        mistakes: "Swinging legs aggressively.",
-        sets: "3 × 12",
-        type: "Machine",
-        emoji: "🪑",
-        videoId: ""
-      },
-
-      // === 2. INTERMEDIATE LEVEL ===
-      // Chest
-      {
-        level: "Intermediate",
-        name: "Barbell Bench Press (Flat)",
-        muscle: "Chest (Pectoralis major)",
-        secondary: "Triceps, anterior deltoid",
-        equipment: "Flat Bench + Barbell + Plates",
-        setup: "Eyes under bar; feet planted; shoulder blades retracted; grip outside shoulders.",
-        settings: "Set rack hooks safely; use spotter or safety arms.",
-        cues: "Lower to mid/lower chest with stacked wrists; press up smoothly.",
-        mistakes: "Bouncing bar, wrists folding back, lifting hips.",
-        sets: "3 × 8–12",
-        type: "Free weight",
-        emoji: "🏋️",
-        videoId: "1kaA0HvvfgqXv2Ee-bjwz8Y-P4A8ddY9U"
-      },
-      {
-        level: "Intermediate",
-        name: "Incline Dumbbell Press",
-        muscle: "Chest (Upper pecs)",
-        secondary: "Anterior deltoid, triceps",
-        equipment: "Adjustable Incline Bench + Dumbbells",
-        setup: "Set bench to 30°–45° incline; retract shoulder blades.",
-        settings: "Stable foot placement.",
-        cues: "Lower dumbbells toward upper chest; press up smoothly.",
-        mistakes: "Bench too steep (turns into shoulder press), bouncing.",
-        sets: "3 × 8–12",
-        type: "Free weight",
-        emoji: "🏋️",
-        videoId: ""
-      },
-      {
-        level: "Intermediate",
-        name: "Cable Chest Fly (High-to-Low / Low-to-High)",
-        muscle: "Chest",
-        secondary: "Anterior deltoid",
-        equipment: "Dual Cable Crossover Machine",
-        setup: "Stand centered with staggered stance, slight bend in elbows.",
-        settings: "High pulley for lower chest, low pulley for upper chest.",
-        cues: "Sweep handles together in an arc squeezing chest; return slowly.",
-        mistakes: "Turning fly into a press, leaning too far forward.",
-        sets: "3 × 12",
-        type: "Cable machine",
-        emoji: "🔗",
-        videoId: ""
-      },
-      {
-        level: "Intermediate",
-        name: "Weighted / Bodyweight Chest Dips",
-        muscle: "Chest",
-        secondary: "Triceps, anterior deltoid",
-        equipment: "Parallel Dip Bars",
-        setup: "Grip bars firmly, lean torso slightly forward, knees bent.",
-        settings: "Add dip belt weight only when bodyweight reps are strict.",
-        cues: "Lower until upper arms are parallel; press up squeezing chest.",
-        mistakes: "Dropping too deep, flaring elbows sideways.",
-        sets: "3 × 8–10",
-        type: "Bodyweight",
-        emoji: "⬇️",
-        videoId: ""
-      },
-      // Back
-      {
-        level: "Intermediate",
-        name: "Pull-ups (Bodyweight)",
-        muscle: "Back (Latissimus dorsi)",
-        secondary: "Biceps, upper back, core",
-        equipment: "Pull-up Bar",
-        setup: "Overhand grip slightly wider than shoulders, dead hang start.",
-        settings: "Bodyweight.",
-        cues: "Pull chest toward bar; lower fully with control.",
-        mistakes: "Kipping, half reps, craning neck.",
-        sets: "3 × 6–10",
-        type: "Bodyweight",
-        emoji: "↗",
-        videoId: ""
-      },
-      {
-        level: "Intermediate",
-        name: "Bent-Over Barbell Row",
-        muscle: "Back",
-        secondary: "Biceps, lower back, rear delts",
-        equipment: "Barbell + Plates",
-        setup: "Hinge at hips to ~45° torso angle, flat spine, overhand grip.",
-        settings: "Use straps if grip fails before back.",
-        cues: "Pull barbell to lower ribs/navel; lower smoothly.",
-        mistakes: "Rounding lower back, standing too upright.",
-        sets: "3 × 8–10",
-        type: "Free weight",
-        emoji: "🏋️",
-        videoId: ""
-      },
-      {
-        level: "Intermediate",
-        name: "Single-Arm Dumbbell Row",
-        muscle: "Back (Lats)",
-        secondary: "Biceps, core",
-        equipment: "Flat Bench + Dumbbell",
-        setup: "One knee and hand on bench, flat back, free arm holding dumbbell.",
-        settings: "Select moderate dumbbell.",
-        cues: "Pull dumbbell toward hip keeping elbow close; lower for stretch.",
-        mistakes: "Twisting torso, pulling straight up toward shoulder.",
-        sets: "3 × 10–12",
-        type: "Free weight",
-        emoji: "💪",
-        videoId: ""
-      },
-      {
-        level: "Intermediate",
-        name: "T-Bar Row",
-        muscle: "Back (Mid-back thickness)",
-        secondary: "Biceps, rear delts",
-        equipment: "T-Bar Row Machine / Landmine",
-        setup: "Chest supported or hinged stance, neutral close grip.",
-        settings: "Smaller plates allow deeper range of motion.",
-        cues: "Row weight up squeezing shoulder blades together.",
-        mistakes: "Using hip momentum, rounding back.",
-        sets: "3 × 10",
-        type: "Machine",
-        emoji: "🏋️",
-        videoId: ""
-      },
-      {
-        level: "Intermediate",
-        name: "Face Pulls",
-        muscle: "Back / Rear Delts",
-        secondary: "Rotator cuff, traps",
-        equipment: "High Cable Pulley + Rope Attachment",
-        setup: "Set pulley at eye/forehead level, grip rope with thumbs back.",
-        settings: "Light-to-moderate weight.",
-        cues: "Pull rope toward forehead separating hands and rotating externally.",
-        mistakes: "Using too much weight and leaning back.",
-        sets: "3 × 15",
-        type: "Cable machine",
-        emoji: "🔗",
-        videoId: ""
-      },
-      // Shoulders
-      {
-        level: "Intermediate",
-        name: "Standing Barbell Overhead Press (OHP)",
-        muscle: "Shoulders",
-        secondary: "Triceps, core, upper chest",
-        equipment: "Barbell + Squat Rack",
-        setup: "Barbell resting on front delts, grip just outside shoulders, glutes tight.",
-        settings: "Rack pins at upper chest height.",
-        cues: "Press bar straight overhead moving head slightly through; lower controlled.",
-        mistakes: "Hyperextending lower back, bending knees into a push press.",
-        sets: "3 × 6–10",
-        type: "Free weight",
-        emoji: "🏋️",
-        videoId: ""
-      },
-      {
-        level: "Intermediate",
-        name: "Arnold Press",
-        muscle: "Shoulders",
-        secondary: "Triceps",
-        equipment: "Adjustable Bench + Dumbbells",
-        setup: "Sit upright on bench with back support; palms face you in front of face.",
-        settings: "Lighter than regular DB press.",
-        cues: "Rotate palms outward as you press overhead; reverse on way down.",
-        mistakes: "Flaring abruptly, arching back.",
-        sets: "3 × 10",
-        type: "Free weight",
-        emoji: "💪",
-        videoId: ""
-      },
-      {
-        level: "Intermediate",
-        name: "Cable Lateral Raises (Single-Arm)",
-        muscle: "Shoulders (Side delts)",
-        secondary: "Core",
-        equipment: "Low Cable Pulley + D-Handle",
-        setup: "Stand sideways to low pulley holding handle in far hand.",
-        settings: "Pulley at lowest position, light load.",
-        cues: "Raise arm out to side up to shoulder level; lower slowly.",
-        mistakes: "Leaning away excessively, swinging.",
-        sets: "3 × 12–15",
-        type: "Cable machine",
-        emoji: "🔗",
-        videoId: ""
-      },
-      {
-        level: "Intermediate",
-        name: "Dumbbell Shrugs",
-        muscle: "Shoulders (Upper traps)",
-        secondary: "Forearms",
-        equipment: "Dumbbells / Smith Machine",
-        setup: "Stand tall holding heavy dumbbells at sides.",
-        settings: "Keep arms straight.",
-        cues: "Elevate shoulders straight up toward ears; pause; lower fully.",
-        mistakes: "Rolling shoulders in circles.",
-        sets: "3 × 12",
-        type: "Free weight",
-        emoji: "🤷",
-        videoId: ""
-      },
-      // Biceps
-      {
-        level: "Intermediate",
-        name: "EZ-Bar Preacher Curls",
-        muscle: "Biceps brachii",
-        secondary: "Brachialis",
-        equipment: "Preacher Bench + EZ-Curl Bar",
-        setup: "Armpits snug over top of pad, upper arms flat on pad.",
-        settings: "Moderate weight; avoid hyperextending bottom.",
-        cues: "Curl bar up smoothly; lower almost to full extension.",
-        mistakes: "Lifting elbows off pad, bouncing at bottom.",
-        sets: "3 × 10–12",
-        type: "Free weight",
-        emoji: "💪",
-        videoId: ""
-      },
-      {
-        level: "Intermediate",
-        name: "Incline Dumbbell Curls",
-        muscle: "Biceps (Long head)",
-        secondary: "Forearms",
-        equipment: "Adjustable Bench + Dumbbells",
-        setup: "Set bench to ~45°–60° incline, arms hanging straight down.",
-        settings: "Lighter dumbbells than standing curls.",
-        cues: "Curl dumbbells keeping elbows pinned back behind torso.",
-        mistakes: "Pulling elbows forward during curl.",
-        sets: "3 × 10–12",
-        type: "Free weight",
-        emoji: "🪑",
-        videoId: ""
-      },
-      {
-        level: "Intermediate",
-        name: "Concentration Curls",
-        muscle: "Biceps brachii",
-        secondary: "Brachialis",
-        equipment: "Flat Bench + Dumbbell",
-        setup: "Sit with feet wide. Brace upper arm against inner thigh just above elbow.",
-        settings: "Light-to-moderate dumbbell, one arm at a time.",
-        cues: "Curl toward shoulder; squeeze; lower with control.",
-        mistakes: "Moving upper arm, twisting torso, bouncing.",
-        sets: "3 × 10",
-        type: "Free weight",
-        emoji: "🪑",
-        videoId: "1ydG8u6dJIlbWEP8pO3EGsld72WciR8UN"
-      },
-      // Triceps
-      {
-        level: "Intermediate",
-        name: "EZ-Bar Skull Crushers",
-        muscle: "Triceps",
-        secondary: "Anconeus",
-        equipment: "Flat Bench + EZ-Curl Bar",
-        setup: "Lie flat holding EZ-bar straight over chest/forehead.",
-        settings: "Moderate weight; wrist comfort grip.",
-        cues: "Bend elbows lowering bar toward forehead/behind head; extend up.",
-        mistakes: "Flaring elbows wide, dropping bar fast.",
-        sets: "3 × 10–12",
-        type: "Free weight",
-        emoji: "🏋️",
-        videoId: ""
-      },
-      {
-        level: "Intermediate",
-        name: "Close-Grip Barbell Bench Press",
-        muscle: "Triceps",
-        secondary: "Chest, anterior deltoid",
-        equipment: "Flat Bench + Barbell",
-        setup: "Hands roughly shoulder-width apart (not touching).",
-        settings: "Use rack safeties or spotter.",
-        cues: "Lower bar to lower chest keeping elbows tucked; press up.",
-        mistakes: "Grip painfully narrow, flaring elbows.",
-        sets: "3 × 8–10",
-        type: "Free weight",
-        emoji: "🏋️",
-        videoId: ""
-      },
-      {
-        level: "Intermediate",
-        name: "Single-Arm Dumbbell Overhead Extension",
-        muscle: "Triceps (Long head)",
-        secondary: "Core",
-        equipment: "Dumbbell",
-        setup: "Stand or sit tall holding one dumbbell overhead; upper arm beside ear.",
-        settings: "Start light. Keep ribs down and spine neutral.",
-        cues: "Bend elbow to lower dumbbell behind head; extend elbow to raise.",
-        mistakes: "Arching lower back, elbow flaring excessively.",
-        sets: "3 × 12",
-        type: "Free weight",
-        emoji: "🏋️",
-        videoId: "1FttBdXgaIWXk-FXTzjHdjn01ykM3reRj"
-      },
-      // Legs
-      {
-        level: "Intermediate",
-        name: "Barbell Back Squat",
-        muscle: "Legs (Quads + glutes)",
-        secondary: "Hamstrings, lower back, core",
-        equipment: "Squat Rack + Barbell + Plates",
-        setup: "Bar on upper traps, feet shoulder-width, core braced tightly.",
-        settings: "Set safety pins slightly below bottom squat depth.",
-        cues: "Break at hips and knees, squat deep with flat back, drive up.",
-        mistakes: "Knees caving in, heels lifting, rounding back.",
-        sets: "3 × 6–10",
-        type: "Free weight",
-        emoji: "🏋️",
-        videoId: ""
-      },
-      {
-        level: "Intermediate",
-        name: "Romanian Deadlift (RDL)",
-        muscle: "Legs (Hamstrings + glutes)",
-        secondary: "Lower back, forearms",
-        equipment: "Barbell / Dumbbells",
-        setup: "Stand tall holding weight at thighs, slight knee bend.",
-        settings: "Keep bar/dumbbells close to legs throughout.",
-        cues: "Hinge hips straight back until hamstrings stretch; squeeze glutes to stand.",
-        mistakes: "Rounding lower back, bending knees into a squat.",
-        sets: "3 × 8–12",
-        type: "Free weight",
-        emoji: "🦵",
-        videoId: ""
-      },
-      {
-        level: "Intermediate",
-        name: "Walking Dumbbell Lunges",
-        muscle: "Legs (Quads + glutes)",
-        secondary: "Hamstrings, core",
-        equipment: "Dumbbells",
-        setup: "Hold dumbbells at sides, tall torso.",
-        settings: "Clear walking lane.",
-        cues: "Step forward lowering back knee near floor; drive through front heel.",
-        mistakes: "Short choppy steps, knee wobbling inward.",
-        sets: "3 × 10/leg",
-        type: "Free weight",
-        emoji: "🚶",
-        videoId: ""
-      },
-      {
-        level: "Intermediate",
-        name: "Bulgarian Split Squats",
-        muscle: "Legs (Quads + glutes)",
-        secondary: "Core, stabilizers",
-        equipment: "Flat Bench + Dumbbells",
-        setup: "Rear foot resting on bench behind you, front foot stepped forward.",
-        settings: "Bodyweight first, then add dumbbells.",
-        cues: "Lower back knee toward floor; press up through front foot.",
-        mistakes: "Losing balance, front heel lifting.",
-        sets: "3 × 8–10/leg",
-        type: "Free weight",
-        emoji: "🦵",
-        videoId: ""
-      },
-      {
-        level: "Intermediate",
-        name: "Hip Thrusts",
-        muscle: "Legs (Glutes)",
-        secondary: "Hamstrings, core",
-        equipment: "Flat Bench + Barbell + Pad",
-        setup: "Upper back resting against bench edge, barbell pad across hips.",
-        settings: "Feet flat so shins are vertical at top.",
-        cues: "Drive hips upward squeezing glutes hard; chin tucked.",
-        mistakes: "Hyperextending lower back at top.",
-        sets: "3 × 10–12",
-        type: "Free weight",
-        emoji: "🍑",
-        videoId: ""
-      },
-      // Core
-      {
-        level: "Intermediate",
-        name: "Hanging Leg Raises",
-        muscle: "Core / Abs",
-        secondary: "Forearms, hip flexors",
-        equipment: "Pull-up Bar",
-        setup: "Hang tall from bar with engaged shoulders.",
-        settings: "Use lifting straps if grip tires early.",
-        cues: "Raise straight legs upward curling pelvis; lower slowly without swinging.",
-        mistakes: "Using momentum to swing.",
-        sets: "3 × 10–12",
-        type: "Bodyweight",
-        emoji: "🔥",
-        videoId: ""
-      },
-      {
-        level: "Intermediate",
-        name: "Cable Woodchoppers",
-        muscle: "Core / Obliques",
-        secondary: "Shoulders",
-        equipment: "Adjustable Cable Pulley + D-Handle",
-        setup: "Stand sideways to cable, both hands gripping handle.",
-        settings: "High-to-low or low-to-high pulley.",
-        cues: "Rotate torso diagonally keeping arms straight; pivot back foot slightly.",
-        mistakes: "Pulling only with arms.",
-        sets: "3 × 12/side",
-        type: "Cable machine",
-        emoji: "🪓",
-        videoId: ""
-      },
-      {
-        level: "Intermediate",
-        name: "Russian Twists",
-        muscle: "Core / Obliques",
-        secondary: "Hip flexors",
-        equipment: "Medicine Ball / Weight Plate",
-        setup: "Sit leaned back slightly, feet on floor or elevated.",
-        settings: "Light plate or med ball.",
-        cues: "Rotate torso side to side touching weight lightly near floor.",
-        mistakes: "Moving only arms without rotating ribcage.",
-        sets: "3 × 20",
-        type: "Free weight",
-        emoji: "🔄",
-        videoId: ""
-      },
-
-      // === 3. ADVANCED LEVEL ===
-      // Chest
-      {
-        level: "Advanced",
-        name: "Weighted Ring Dips / Deep Bar Dips",
-        muscle: "Chest",
-        secondary: "Triceps, anterior deltoid, core",
-        equipment: "Gymnastic Rings / Dip Belt + Plates",
-        setup: "Lock out at top turning rings out (if rings); lean forward slightly.",
-        settings: "Secure dip belt properly.",
-        cues: "Lower under full control below parallel; drive up smoothly.",
-        mistakes: "Shrugging shoulders, bouncing at bottom.",
-        sets: "3 × 6–10",
-        type: "Bodyweight / Weighted",
-        emoji: "💍",
-        videoId: ""
-      },
-      {
-        level: "Advanced",
-        name: "Paused Incline Barbell Press",
-        muscle: "Chest (Upper pecs)",
-        secondary: "Triceps, anterior deltoid",
-        equipment: "Incline Bench + Barbell + Rack",
-        setup: "30° incline bench, shoulder blades pinned back, tight arch.",
-        settings: "Use rack safeties or spotter.",
-        cues: "Lower to upper chest, hold 2-second dead pause, press explosively.",
-        mistakes: "Heaving or bouncing bar off chest.",
-        sets: "3 × 5–8",
-        type: "Free weight",
-        emoji: "🏋️",
-        videoId: ""
-      },
-      {
-        level: "Advanced",
-        name: "Deficit Push-ups (Weighted)",
-        muscle: "Chest",
-        secondary: "Triceps, anterior deltoid, core",
-        equipment: "Push-up Bars / Plates",
-        setup: "Hands on parallettes/bars, optional plate on upper back.",
-        settings: "Stable elevation for deep stretch.",
-        cues: "Lower chest deep below hand level; press strongly to top.",
-        mistakes: "Sagging hips, head dropping forward.",
-        sets: "3 × 10–12",
-        type: "Bodyweight / Weighted",
-        emoji: "🤸",
-        videoId: ""
-      },
-      {
-        level: "Advanced",
-        name: "Archer Push-ups",
-        muscle: "Chest",
-        secondary: "Triceps, core, shoulders",
-        equipment: "Bodyweight / Parallettes",
-        setup: "Wide hand placement, fingers pointing slightly outward.",
-        settings: "Bodyweight skill.",
-        cues: "Shift bodyweight to one arm while the other extends straight; alternate.",
-        mistakes: "Hips twisting excessively.",
-        sets: "3 × 6–8/side",
-        type: "Bodyweight",
-        emoji: "🏹",
-        videoId: ""
-      },
-      // Back
-      {
-        level: "Advanced",
-        name: "Conventional / Sumo Deadlift",
-        muscle: "Back / Posterior Chain",
-        secondary: "Glutes, hamstrings, quads, forearms",
-        equipment: "Barbell + Bumper Plates",
-        setup: "Mid-foot under bar, flat neutral spine, pull slack out of bar.",
-        settings: "Use bumper plates for correct bar height.",
-        cues: "Drive floor away with legs; keep bar dragging close to shins/thighs.",
-        mistakes: "Rounding lower back, jerking bar off floor.",
-        sets: "3 × 3–6",
-        type: "Free weight",
-        emoji: "🏋️",
-        videoId: ""
-      },
-      {
-        level: "Advanced",
-        name: "Weighted Pull-ups / Chin-ups",
-        muscle: "Back (Latissimus dorsi)",
-        secondary: "Biceps, upper back, core",
-        equipment: "Pull-up Bar + Dip Belt + Plates",
-        setup: "Supinated (chin-up) or pronated (pull-up) grip, dead hang start.",
-        settings: "Add plate weight securely to dip belt.",
-        cues: "Pull chest toward bar; lower slowly under full control.",
-        mistakes: "Kipping, half reps, dropping rapidly.",
-        sets: "3 × 5–8",
-        type: "Bodyweight / Weighted",
-        emoji: "↗",
-        videoId: "1BJ9uosHsraB8B1aUkTxddtr8Swvj_GbB"
-      },
-      {
-        level: "Advanced",
-        name: "Pendlay Row",
-        muscle: "Back",
-        secondary: "Biceps, posterior chain",
-        equipment: "Barbell + Plates",
-        setup: "Torso parallel to floor, bar starts dead on ground every rep.",
-        settings: "Full-size bumper plates.",
-        cues: "Explosively row bar to lower chest/upper abs; return dead to floor.",
-        mistakes: "Standing up during pull, rounding back.",
-        sets: "3 × 6–8",
-        type: "Free weight",
-        emoji: "🏋️",
-        videoId: ""
-      },
-      {
-        level: "Advanced",
-        name: "Meadows Row",
-        muscle: "Back (Lats / Upper back)",
-        secondary: "Biceps, forearms",
-        equipment: "Landmine Barbell Attachment",
-        setup: "Stand perpendicular to end of landmine bar, staggered stance.",
-        settings: "Use straps for thick bar end if needed.",
-        cues: "Row sleeve upward driving elbow wide and back.",
-        mistakes: "Twisting spine excessively.",
-        sets: "3 × 8–10/side",
-        type: "Free weight",
-        emoji: "🏋️",
-        videoId: ""
-      },
-      // Shoulders
-      {
-        level: "Advanced",
-        name: "Pike Push-ups / Elevated Pike Push-ups",
-        muscle: "Shoulders",
-        secondary: "Triceps, upper chest, core",
-        equipment: "Bodyweight / Plyo Box",
-        setup: "Hands on floor, hips piked high (feet on box for elevated).",
-        settings: "Bodyweight HSPU progression.",
-        cues: "Lower head slightly forward of hands in a tripod; press back up.",
-        mistakes: "Flaring elbows straight out, not lowering forward.",
-        sets: "3 × 8–10",
-        type: "Bodyweight",
-        emoji: "🤸",
-        videoId: ""
-      },
-      {
-        level: "Advanced",
-        name: "Wall Handstand Push-ups (HSPU)",
-        muscle: "Shoulders",
-        secondary: "Triceps, core, traps",
-        equipment: "Wall + Parallettes / Mat",
-        setup: "Kick up chest-to-wall or back-to-wall, core locked tight.",
-        settings: "Use cushioned mat under head.",
-        cues: "Lower head smoothly forward to mat; press back to locked handstand.",
-        mistakes: "Severe banana back arch, uncontrolled drop.",
-        sets: "3 × 4–8",
-        type: "Bodyweight",
-        emoji: "🙃",
-        videoId: ""
-      },
-      {
-        level: "Advanced",
-        name: "Push Press",
-        muscle: "Shoulders",
-        secondary: "Triceps, quads, core",
-        equipment: "Squat Rack + Barbell",
-        setup: "Bar racked on front delts, upright torso, feet shoulder-width.",
-        settings: "Use safeties or clear drop space.",
-        cues: "Shallow dip at knees, drive forcefully upward, lock barbell overhead.",
-        mistakes: "Excessive knee dip, leaning back.",
-        sets: "3 × 5–6",
-        type: "Free weight",
-        emoji: "🏋️",
-        videoId: ""
-      },
-      {
-        level: "Advanced",
-        name: "Behind-the-Neck Cable / Smith Press",
-        muscle: "Shoulders",
-        secondary: "Triceps, upper traps",
-        equipment: "Smith Machine / Cable",
-        setup: "Only if shoulder mobility is pain-free; wide grip.",
-        settings: "Lighter controlled weight.",
-        cues: "Lower gently to ear/base-of-head level; press up smoothly.",
-        mistakes: "Forcing bar too low, straining neck.",
-        sets: "3 × 8–10",
-        type: "Machine",
-        emoji: "🙆",
-        videoId: ""
-      },
-      // Biceps
-      {
-        level: "Advanced",
-        name: "Weighted Chin-ups (Underhand)",
-        muscle: "Biceps + lats",
-        secondary: "Upper back, core",
-        equipment: "Pull-up Bar + Dip Belt",
-        setup: "Supinated grip (palms toward you), shoulder width.",
-        settings: "Dip belt weight.",
-        cues: "Pull chin over bar squeezing biceps; lower controlled.",
-        mistakes: "Swinging, short range of motion.",
-        sets: "3 × 6–8",
-        type: "Bodyweight / Weighted",
-        emoji: "↗",
-        videoId: ""
-      },
-      {
-        level: "Advanced",
-        name: "Drag Curls",
-        muscle: "Biceps brachii",
-        secondary: "Forearms",
-        equipment: "Barbell / EZ-Bar",
-        setup: "Stand tall, grip bar just outside hips, palms forward.",
-        settings: "Use slightly lighter weight than barbell curl.",
-        cues: "Drag bar upward against torso pulling elbows straight back.",
-        mistakes: "Letting bar swing away from body.",
-        sets: "3 × 10–12",
-        type: "Free weight",
-        emoji: "🏋️",
-        videoId: "1Y23KHuoHMeStkSYwjMHyZXjQLr8FYB-Z"
-      },
-      {
-        level: "Advanced",
-        name: "Bayesian Cable Curls",
-        muscle: "Biceps (Long head)",
-        secondary: "Forearms",
-        equipment: "Dual Cable Machine + D-Handle",
-        setup: "Face away from low pulley, step forward so arm stretches behind torso.",
-        settings: "Low pulley setting.",
-        cues: "Curl handle forward keeping elbow pinned behind body.",
-        mistakes: "Torso leaning/twisting.",
-        sets: "3 × 10–12",
-        type: "Cable machine",
-        emoji: "🔗",
-        videoId: ""
-      },
-      // Triceps
-      {
-        level: "Advanced",
-        name: "Weighted Dips (Upright Torso)",
-        muscle: "Triceps",
-        secondary: "Chest, anterior deltoid",
-        equipment: "Parallel Dip Bars + Dip Belt",
-        setup: "Keep torso upright and elbows tucked back to emphasize triceps.",
-        settings: "Dip belt plates.",
-        cues: "Lower to 90° elbow bend; press up powerfully.",
-        mistakes: "Flaring elbows out, dropping too fast.",
-        sets: "3 × 6–10",
-        type: "Bodyweight / Weighted",
-        emoji: "⬇️",
-        videoId: ""
-      },
-      {
-        level: "Advanced",
-        name: "JM Press",
-        muscle: "Triceps",
-        secondary: "Chest",
-        equipment: "Flat Bench + Barbell / Smith Machine",
-        setup: "Close-grip bench setup on bench press.",
-        settings: "Use safety pins or spotter.",
-        cues: "Lower bar toward chin/neck like a hybrid skull crusher + close-grip press.",
-        mistakes: "Losing elbow control, going too heavy too soon.",
-        sets: "3 × 8–10",
-        type: "Free weight",
-        emoji: "🏋️",
-        videoId: ""
-      },
-      {
-        level: "Advanced",
-        name: "Ring Tricep Extensions",
-        muscle: "Triceps",
-        secondary: "Core",
-        equipment: "Gymnastic Rings / TRX",
-        setup: "Grip rings, walk feet back into straight plank angle.",
-        settings: "Lower rings = harder.",
-        cues: "Bend elbows lowering head between hands; extend straight.",
-        mistakes: "Sagging hips.",
-        sets: "3 × 10–12",
-        type: "Bodyweight",
-        emoji: "💍",
-        videoId: ""
-      },
-      // Legs
-      {
-        level: "Advanced",
-        name: "Front Barbell Squat",
-        muscle: "Legs (Quadriceps)",
-        secondary: "Upper back, core, glutes",
-        equipment: "Squat Rack + Barbell",
-        setup: "Barbell resting on front delts (clean grip or cross-arm grip).",
-        settings: "Safety pins set below bottom depth.",
-        cues: "Keep elbows high and torso upright while squatting deep.",
-        mistakes: "Elbows dropping, torso pitching forward.",
-        sets: "3 × 5–8",
-        type: "Free weight",
-        emoji: "🏋️",
-        videoId: ""
-      },
-      {
-        level: "Advanced",
-        name: "Deficit Romanian Deadlift",
-        muscle: "Legs (Hamstrings + glutes)",
-        secondary: "Lower back",
-        equipment: "Barbell + Elevation Platform",
-        setup: "Stand on low platform/plates for deeper hamstring stretch.",
-        settings: "Reduce load compared to standard RDL.",
-        cues: "Hinge hips back keeping flat spine; feel deep stretch; stand.",
-        mistakes: "Rounding lower back at bottom.",
-        sets: "3 × 8–10",
-        type: "Free weight",
-        emoji: "🦵",
-        videoId: ""
-      },
-      {
-        level: "Advanced",
-        name: "Pistol Squats (Weighted/Bodyweight)",
-        muscle: "Legs (Quads + glutes)",
-        secondary: "Core, balance, ankle mobility",
-        equipment: "Bodyweight / Kettlebell",
-        setup: "Stand on one leg with opposite leg extended forward.",
-        settings: "Hold light kettlebell as counterbalance if helpful.",
-        cues: "Squat down slowly keeping heel flat; drive back up.",
-        mistakes: "Rounding excessively, falling onto heel.",
-        sets: "3 × 5–8/leg",
-        type: "Bodyweight",
-        emoji: "🦵",
-        videoId: ""
-      },
-      {
-        level: "Advanced",
-        name: "Nordic Hamstring Curls",
-        muscle: "Legs (Hamstrings)",
-        secondary: "Glutes, calves",
-        equipment: "Glute-Ham Developer (GHD) / Pad",
-        setup: "Ankles securely anchored, knees padded, hips straight.",
-        settings: "Use hands to assist pushing back up if needed.",
-        cues: "Lower torso forward as slowly as possible using hamstrings.",
-        mistakes: "Breaking/bending at the hips.",
-        sets: "3 × 5–8",
-        type: "Bodyweight",
-        emoji: "🦵",
-        videoId: ""
-      },
-      // Core
-      {
-        level: "Advanced",
-        name: "Ab Wheel Rollouts",
-        muscle: "Core / Abs",
-        secondary: "Lats, shoulders",
-        equipment: "Ab Roller Wheel",
-        setup: "Kneel on mat holding wheel under shoulders, tuck pelvis.",
-        settings: "Roll out only as far as lower back stays flat.",
-        cues: "Extend slowly bracing abs hard; pull back using core.",
-        mistakes: "Arching/sagging lower back.",
-        sets: "3 × 10–12",
-        type: "Bodyweight",
-        emoji: "🛞",
-        videoId: ""
-      },
-      {
-        level: "Advanced",
-        name: "Dragon Flags",
-        muscle: "Core / Abs",
-        secondary: "Lats, hip flexors",
-        equipment: "Flat Bench",
-        setup: "Lie on bench gripping edge behind head; lift body onto upper shoulders.",
-        settings: "Start with tucked or negative reps.",
-        cues: "Lower straight body slowly as one rigid unit; raise back up.",
-        mistakes: "Bending hips, resting on lower back.",
-        sets: "3 × 5–8",
-        type: "Bodyweight",
-        emoji: "🐉",
-        videoId: ""
-      },
-      {
-        level: "Advanced",
-        name: "Toes-to-Bar / L-Sit Hold",
-        muscle: "Core / Abs",
-        secondary: "Grip, hip flexors, lats",
-        equipment: "Pull-up Bar / Parallettes",
-        setup: "Hang from bar (toes-to-bar) or support body on parallettes (L-sit).",
-        settings: "Bodyweight skill.",
-        cues: "Lift legs smoothly with control touching bar or holding L-shape.",
-        mistakes: "Swinging wildly.",
-        sets: "3 × 8–10 / 20s",
-        type: "Bodyweight",
-        emoji: "🔥",
-        videoId: ""
+    /* ===== LOADER SEQUENCE ===== */
+    let loadPct = 0;
+    const loaderInt = setInterval(() => {
+      loadPct += Math.floor(Math.random() * 22) + 12;
+      if (loadPct >= 100) {
+        loadPct = 100;
+        clearInterval(loaderInt);
+        document.getElementById('loaderFill').style.width = '100%';
+        document.getElementById('loaderStatus').textContent = 'SYSTEM ONLINE';
+        playSciFiSound('boot');
+        setTimeout(() => {
+          document.getElementById('loaderScreen').classList.add('hide-overlay');
+          if (!localStorage.getItem('fit456_active_user')) {
+            document.getElementById('authScreen').classList.remove('hide-overlay');
+          } else {
+            loadUserDB(localStorage.getItem('fit456_active_user'));
+          }
+        }, 420);
+      } else {
+        document.getElementById('loaderFill').style.width = loadPct + '%';
       }
+    }, 170);
+
+    /* ===== MODAL HELPER ===== */
+    function showModal(title, msg, isSuccess = false) {
+      document.getElementById('sciModalTitle').textContent = title;
+      document.getElementById('sciModalMsg').textContent = msg;
+      document.getElementById('sciModalBox').classList.toggle('success', isSuccess);
+      document.getElementById('sciModal').classList.add('show');
+      playSciFiSound(isSuccess ? 'success' : 'alert');
+    }
+    function closeModal() {
+      document.getElementById('sciModal').classList.remove('show');
+      playSciFiSound('click');
+    }
+
+    /* ===== AUTH SYSTEM (FLIP + NAME ONLY + DUPLICATE CHECK) ===== */
+    let users = JSON.parse(localStorage.getItem('fit456_users') || '[]');
+    let activeUser = localStorage.getItem('fit456_active_user') || '';
+
+    function flipAuth(toRegister) {
+      playSciFiSound('click');
+      document.getElementById('flipCard').classList.toggle('flipped', toRegister);
+    }
+    function handleRegister() {
+      const name = document.getElementById('regName').value.trim();
+      if (!name) return showModal('INPUT REQUIRED', 'Please enter your player name.');
+      const exists = users.some(u => u.toLowerCase() === name.toLowerCase());
+      if (exists) {
+        return showModal('ACCESS DENIED', 'User is already in system. Login your account.');
+      }
+      users.push(name);
+      localStorage.setItem('fit456_users', JSON.stringify(users));
+      localStorage.setItem('fit456_active_user', name);
+      document.getElementById('authScreen').classList.add('hide-overlay');
+      loadUserDB(name);
+      showModal('PROFILE CREATED', `Welcome ${name}! Your training system is ready.`, true);
+    }
+    function handleLogin() {
+      const name = document.getElementById('loginName').value.trim();
+      if (!name) return showModal('INPUT REQUIRED', 'Please enter your name to login.');
+      const match = users.find(u => u.toLowerCase() === name.toLowerCase());
+      if (!match) {
+        return showModal('NOT FOUND', 'User not found in system. Please register first.');
+      }
+      localStorage.setItem('fit456_active_user', match);
+      document.getElementById('authScreen').classList.add('hide-overlay');
+      loadUserDB(match);
+      playSciFiSound('success');
+    }
+    function logoutUser() {
+      localStorage.removeItem('fit456_active_user');
+      activeUser = '';
+      document.getElementById('authScreen').classList.remove('hide-overlay');
+      showPage('dashboard');
+      playSciFiSound('click');
+    }
+
+    /* ===== COMPLETE EXERCISE DATABASE WITH GROUPING ===== */
+    const exercises = [
+      // WARM-UP
+      { level: "Beginner", group: "Warm-Up", name: "Arm Circles & Shoulder Dislocates", muscle: "Shoulders / Mobility", secondary: "Upper back, chest", equipment: "PVC Pipe / Resistance Band", setup: "Hold pipe/band wide.", settings: "Light tension.", cues: "10 forward/backward circles, 10 slow dislocates.", mistakes: "Arching back.", sets: "2 × 10", emoji: "🔥", videoId: "" },
+      { level: "Intermediate", group: "Warm-Up", name: "Scapular Pull-ups & Band Pull-aparts", muscle: "Upper Back / Rotator Cuff", secondary: "Shoulders", equipment: "Pull-up Bar / Band", setup: "Hang straight or hold band.", settings: "Bodyweight / Light band.", cues: "Depress shoulder blades smoothly.", mistakes: "Bending elbows.", sets: "2 × 12", emoji: "🔥", videoId: "" },
+      { level: "Advanced", group: "Warm-Up", name: "Dynamic Hip & Spine Mobility Flow", muscle: "Full Body", secondary: "Hips, core", equipment: "Yoga Mat", setup: "Start on mat.", settings: "Bodyweight.", cues: "Cat-Cow, World's Greatest Stretch, leg swings.", mistakes: "Rushing.", sets: "5 mins", emoji: "🔥", videoId: "" },
+
+      // BEGINNER
+      { level: "Beginner", group: "Chest", name: "Machine Chest Press", muscle: "Chest", secondary: "Triceps, anterior deltoid", equipment: "Seated Chest Press Machine", setup: "Handles aligned with mid-chest.", settings: "Light-moderate pin.", cues: "Press smoothly; return slow.", mistakes: "Locking elbows hard.", sets: "3 × 12", emoji: "💪", videoId: "" },
+      { level: "Beginner", group: "Chest", name: "Pec Deck Fly (Butterfly)", muscle: "Chest", secondary: "Anterior deltoid", equipment: "Pec Deck Machine", setup: "Elbows slightly below shoulders.", settings: "Comfortable stretch.", cues: "Squeeze chest together.", mistakes: "Slamming weights.", sets: "3 × 12", emoji: "🦋", videoId: "" },
+      { level: "Beginner", group: "Chest", name: "Incline Push-ups", muscle: "Chest", secondary: "Triceps, core", equipment: "Flat Bench / Smith Bar", setup: "Hands on elevated edge.", settings: "Higher = easier.", cues: "Lower chest, push away.", mistakes: "Sagging hips.", sets: "3 × 12", emoji: "🤸", videoId: "" },
+      { level: "Beginner", group: "Chest", name: "Flat Dumbbell Press", muscle: "Chest", secondary: "Triceps", equipment: "Flat Bench + Dumbbells", setup: "Lie flat, feet planted.", settings: "Light DBs.", cues: "Lower near chest, press up.", mistakes: "Bouncing.", sets: "3 × 10–12", emoji: "🏋️", videoId: "" },
+
+      { level: "Beginner", group: "Back", name: "Wide-Grip Lat Pulldown", muscle: "Back (Lats)", secondary: "Biceps", equipment: "Lat Pulldown Cable Machine", setup: "Thigh pad snug.", settings: "Pulley top.", cues: "Pull to upper chest.", mistakes: "Pulling behind neck.", sets: "3 × 10–12", emoji: "⬇️", videoId: "1rL6XqE2sCsCnbK4wnYucjsl5eDHjrl0y" },
+      { level: "Beginner", group: "Back", name: "Seated Cable Row (Close Grip)", muscle: "Back", secondary: "Biceps, rear delts", equipment: "Cable Rowing Machine + V-Handle", setup: "Spine tall, knees soft.", settings: "Light stack.", cues: "Pull to lower ribs.", mistakes: "Rounding back.", sets: "3 × 12", emoji: "🚣", videoId: "" },
+      { level: "Beginner", group: "Back", name: "Machine Assisted Pull-ups", muscle: "Back (Lats)", secondary: "Biceps", equipment: "Assisted Pull-up Machine", setup: "Knees on pad.", settings: "High counter-weight.", cues: "Pull chest up.", mistakes: "Half reps.", sets: "3 × 8–10", emoji: "↗", videoId: "" },
+      { level: "Beginner", group: "Back", name: "Straight-Arm Cable Pulldown", muscle: "Back (Lats)", secondary: "Core", equipment: "High Cable + Straight Bar", setup: "Slight hip hinge.", settings: "High pulley.", cues: "Sweep bar to thighs.", mistakes: "Bending elbows.", sets: "3 × 12", emoji: "🔗", videoId: "" },
+
+      { level: "Beginner", group: "Shoulders", name: "Machine Overhead Press", muscle: "Shoulders", secondary: "Triceps", equipment: "Seated Shoulder Press Machine", setup: "Back flat on pad.", settings: "Handles at ear level.", cues: "Press overhead smoothly.", mistakes: "Arching lower back.", sets: "3 × 10–12", emoji: "🙆", videoId: "" },
+      { level: "Beginner", group: "Shoulders", name: "Dumbbell Lateral Raises", muscle: "Shoulders (Side delts)", secondary: "Traps", equipment: "Dumbbells", setup: "Elbows slightly bent.", settings: "Light DBs.", cues: "Raise to shoulder height.", mistakes: "Swinging hips.", sets: "3 × 12–15", emoji: "🦅", videoId: "" },
+      { level: "Beginner", group: "Shoulders", name: "Dumbbell Front Raises", muscle: "Shoulders (Front delts)", secondary: "Upper chest", equipment: "Dumbbells", setup: "DBs in front of thighs.", settings: "Light DBs.", cues: "Lift to shoulder level.", mistakes: "Leaning back.", sets: "3 × 12", emoji: "🙌", videoId: "" },
+      { level: "Beginner", group: "Shoulders", name: "Reverse Pec Deck Fly", muscle: "Shoulders (Rear delts)", secondary: "Upper back", equipment: "Pec Deck (Reverse)", setup: "Face the pad.", settings: "Arms forward.", cues: "Open arms wide.", mistakes: "Shrugging traps.", sets: "3 × 12–15", emoji: "🦋", videoId: "" },
+
+      { level: "Beginner", group: "Biceps", name: "Dumbbell Bicep Curls", muscle: "Biceps", secondary: "Forearms", equipment: "Dumbbells", setup: "Elbows pinned.", settings: "Equal DBs.", cues: "Curl & squeeze.", mistakes: "Swinging.", sets: "3 × 12", emoji: "💪", videoId: "" },
+      { level: "Beginner", group: "Biceps", name: "Cable Bicep Curls", muscle: "Biceps", secondary: "Forearms", equipment: "Low Cable + EZ Bar", setup: "Close to pulley.", settings: "Low pin.", cues: "Constant tension curl.", mistakes: "Leaning back.", sets: "3 × 12", emoji: "🔗", videoId: "" },
+      { level: "Beginner", group: "Biceps", name: "Hammer Curls", muscle: "Biceps (Brachialis)", secondary: "Forearms", equipment: "Dumbbells", setup: "Neutral grip.", settings: "Controlled load.", cues: "Curl without rotating.", mistakes: "Shrugging.", sets: "3 × 12", emoji: "💪", videoId: "15ImO19qsgkNuoPMoLcMaB1Mvk9tJkfLb" },
+
+      { level: "Beginner", group: "Triceps", name: "Rope Tricep Pushdowns", muscle: "Triceps", secondary: "Anconeus", equipment: "High Cable + Rope", setup: "Elbows tucked.", settings: "Top pulley.", cues: "Split rope at bottom.", mistakes: "Flaring elbows.", sets: "3 × 12", emoji: "🔗", videoId: "12PLMJZSV1cIBrr5WWh0seWrgT1hrez9Y" },
+      { level: "Beginner", group: "Triceps", name: "Overhead Cable Tricep Extension", muscle: "Triceps (Long head)", secondary: "Core", equipment: "Cable + Rope", setup: "Face away.", settings: "Low/mid pulley.", cues: "Extend overhead.", mistakes: "Arching back.", sets: "3 × 12", emoji: "🔗", videoId: "" },
+      { level: "Beginner", group: "Triceps", name: "Bench Dips (Knees Bent)", muscle: "Triceps", secondary: "Chest", equipment: "Flat Bench", setup: "Hands on bench edge.", settings: "Knees bent.", cues: "Lower & press up.", mistakes: "Too deep.", sets: "3 × 10", emoji: "⬇️", videoId: "16GX54InYWPEPa8GlLztI5rKCf_r6uXya" },
+
+      { level: "Beginner", group: "Legs", name: "Leg Press", muscle: "Legs (Quads + glutes)", secondary: "Hamstrings", equipment: "Leg Press Machine", setup: "Back supported.", settings: "Light sled.", cues: "Don't lock knees.", mistakes: "Knees caving.", sets: "3 × 10–12", emoji: "🦵", videoId: "1LigK2po9IO8_XzYVQRFCeDAHhAmZG5Cl" },
+      { level: "Beginner", group: "Legs", name: "Goblet Squats", muscle: "Legs (Quads)", secondary: "Core", equipment: "Dumbbell / Kettlebell", setup: "Hold at chest.", settings: "Moderate DB.", cues: "Chest up, squat deep.", mistakes: "Heels lifting.", sets: "3 × 12", emoji: "🏋️", videoId: "" },
+      { level: "Beginner", group: "Legs", name: "Seated Leg Extension", muscle: "Legs (Quads)", secondary: "None", equipment: "Leg Extension Machine", setup: "Knee aligned to pivot.", settings: "Back snug.", cues: "Full extension squeeze.", mistakes: "Kicking up.", sets: "3 × 12", emoji: "🦵", videoId: "" },
+      { level: "Beginner", group: "Legs", name: "Lying / Seated Leg Curl", muscle: "Legs (Hamstrings)", secondary: "Calves", equipment: "Leg Curl Machine", setup: "Pad above ankles.", settings: "Hips down.", cues: "Curl heels to glutes.", mistakes: "Lifting hips.", sets: "3 × 12", emoji: "🦵", videoId: "" },
+      { level: "Beginner", group: "Legs", name: "Machine Calf Raises", muscle: "Legs (Calves)", secondary: "None", equipment: "Calf Raise Machine", setup: "Balls of feet on edge.", settings: "Full range.", cues: "Stretch & pause at top.", mistakes: "Bouncing.", sets: "3 × 15", emoji: "🦵", videoId: "" },
+
+      { level: "Beginner", group: "Core", name: "Forearm Plank", muscle: "Core / Abs", secondary: "Glutes", equipment: "Yoga Mat", setup: "Elbows under shoulders.", settings: "Timer.", cues: "Brace abs tight.", mistakes: "Sagging hips.", sets: "3 × 30–45s", emoji: "🧱", videoId: "" },
+      { level: "Beginner", group: "Core", name: "Crunches", muscle: "Core / Abs", secondary: "None", equipment: "Yoga Mat", setup: "Knees bent.", settings: "Bodyweight.", cues: "Curl shoulders off mat.", mistakes: "Pulling neck.", sets: "3 × 15", emoji: "🔥", videoId: "" },
+      { level: "Beginner", group: "Core", name: "Knee Raises (Captain's Chair)", muscle: "Core / Abs", secondary: "Hip flexors", equipment: "Vertical Knee Raise Station", setup: "Back against pad.", settings: "Bodyweight.", cues: "Lift knees to chest.", mistakes: "Swinging.", sets: "3 × 12", emoji: "🪑", videoId: "" },
+
+      // INTERMEDIATE
+      { level: "Intermediate", group: "Chest", name: "Barbell Bench Press (Flat)", muscle: "Chest", secondary: "Triceps", equipment: "Flat Bench + Barbell", setup: "Eyes under bar.", settings: "Rack safeties.", cues: "Lower to mid-chest, press.", mistakes: "Bouncing bar.", sets: "3 × 8–12", emoji: "🏋️", videoId: "1kaA0HvvfgqXv2Ee-bjwz8Y-P4A8ddY9U" },
+      { level: "Intermediate", group: "Chest", name: "Incline Dumbbell Press", muscle: "Chest (Upper)", secondary: "Shoulders", equipment: "Incline Bench + DBs", setup: "30°–45° incline.", settings: "Stable feet.", cues: "Press up smoothly.", mistakes: "Too steep.", sets: "3 × 8–12", emoji: "🏋️", videoId: "" },
+      { level: "Intermediate", group: "Chest", name: "Cable Chest Fly", muscle: "Chest", secondary: "Front delts", equipment: "Dual Cable Crossover", setup: "Staggered stance.", settings: "High or low pulley.", cues: "Sweep in an arc.", mistakes: "Turning into press.", sets: "3 × 12", emoji: "🔗", videoId: "" },
+      { level: "Intermediate", group: "Chest", name: "Weighted / BW Chest Dips", muscle: "Chest", secondary: "Triceps", equipment: "Parallel Dip Bars", setup: "Lean slightly forward.", settings: "Add belt if ready.", cues: "Press up squeezing pecs.", mistakes: "Too deep.", sets: "3 × 8–10", emoji: "⬇️", videoId: "" },
+
+      { level: "Intermediate", group: "Back", name: "Pull-ups (Bodyweight)", muscle: "Back (Lats)", secondary: "Biceps", equipment: "Pull-up Bar", setup: "Overhand grip.", settings: "Dead hang start.", cues: "Chest to bar.", mistakes: "Kipping.", sets: "3 × 6–10", emoji: "↗", videoId: "" },
+      { level: "Intermediate", group: "Back", name: "Bent-Over Barbell Row", muscle: "Back", secondary: "Lower back", equipment: "Barbell + Plates", setup: "45° torso angle.", settings: "Flat spine.", cues: "Row to lower ribs.", mistakes: "Rounding back.", sets: "3 × 8–10", emoji: "🏋️", videoId: "" },
+      { level: "Intermediate", group: "Back", name: "Single-Arm Dumbbell Row", muscle: "Back (Lats)", secondary: "Core", equipment: "Flat Bench + Dumbbell", setup: "Hand & knee on bench.", settings: "Moderate DB.", cues: "Pull toward hip.", mistakes: "Twisting torso.", sets: "3 × 10–12", emoji: "💪", videoId: "" },
+      { level: "Intermediate", group: "Back", name: "T-Bar Row", muscle: "Back (Mid-back)", secondary: "Biceps", equipment: "T-Bar Machine / Landmine", setup: "Neutral close grip.", settings: "Smaller plates.", cues: "Squeeze blades.", mistakes: "Hip momentum.", sets: "3 × 10", emoji: "🏋️", videoId: "" },
+      { level: "Intermediate", group: "Back", name: "Face Pulls", muscle: "Back / Rear Delts", secondary: "Rotator cuff", equipment: "High Cable + Rope", setup: "Eye level pulley.", settings: "Light weight.", cues: "Pull to forehead.", mistakes: "Leaning back.", sets: "3 × 15", emoji: "🔗", videoId: "" },
+
+      { level: "Intermediate", group: "Shoulders", name: "Standing Barbell OHP", muscle: "Shoulders", secondary: "Triceps, core", equipment: "Barbell + Squat Rack", setup: "Bar on front delts.", settings: "Glutes tight.", cues: "Press overhead.", mistakes: "Hyperextending back.", sets: "3 × 6–10", emoji: "🏋️", videoId: "" },
+      { level: "Intermediate", group: "Shoulders", name: "Arnold Press", muscle: "Shoulders", secondary: "Triceps", equipment: "Bench + Dumbbells", setup: "Palms face you.", settings: "Back supported.", cues: "Rotate palms while pressing.", mistakes: "Arching back.", sets: "3 × 10", emoji: "💪", videoId: "" },
+      { level: "Intermediate", group: "Shoulders", name: "Cable Lateral Raises", muscle: "Shoulders (Side)", secondary: "Core", equipment: "Low Cable + D-Handle", setup: "Stand sideways.", settings: "Lowest pulley.", cues: "Raise to shoulder height.", mistakes: "Swinging.", sets: "3 × 12–15", emoji: "🔗", videoId: "" },
+      { level: "Intermediate", group: "Shoulders", name: "Dumbbell Shrugs", muscle: "Shoulders (Traps)", secondary: "Forearms", equipment: "Dumbbells / Smith", setup: "Arms straight.", settings: "Heavy DBs.", cues: "Elevate straight up.", mistakes: "Rolling shoulders.", sets: "3 × 12", emoji: "🤷", videoId: "" },
+
+      { level: "Intermediate", group: "Biceps", name: "EZ-Bar Preacher Curls", muscle: "Biceps", secondary: "Brachialis", equipment: "Preacher Bench + EZ Bar", setup: "Upper arms flat.", settings: "Moderate load.", cues: "Controlled curl.", mistakes: "Lifting elbows.", sets: "3 × 10–12", emoji: "💪", videoId: "" },
+      { level: "Intermediate", group: "Biceps", name: "Incline Dumbbell Curls", muscle: "Biceps (Long head)", secondary: "Forearms", equipment: "Incline Bench + DBs", setup: "45°–60° bench.", settings: "Arms behind torso.", cues: "Keep elbows pinned back.", mistakes: "Swinging forward.", sets: "3 × 10–12", emoji: "🪑", videoId: "" },
+      { level: "Intermediate", group: "Biceps", name: "Concentration Curls", muscle: "Biceps", secondary: "Brachialis", equipment: "Flat Bench + DB", setup: "Brace arm on thigh.", settings: "One arm.", cues: "Squeeze at top.", mistakes: "Moving upper arm.", sets: "3 × 10", emoji: "🪑", videoId: "1ydG8u6dJIlbWEP8pO3EGsld72WciR8UN" },
+
+      { level: "Intermediate", group: "Triceps", name: "EZ-Bar Skull Crushers", muscle: "Triceps", secondary: "Anconeus", equipment: "Flat Bench + EZ Bar", setup: "Hold over chest.", settings: "Controlled load.", cues: "Lower to forehead.", mistakes: "Flaring elbows.", sets: "3 × 10–12", emoji: "🏋️", videoId: "" },
+      { level: "Intermediate", group: "Triceps", name: "Close-Grip Barbell Bench", muscle: "Triceps", secondary: "Chest", equipment: "Flat Bench + Barbell", setup: "Shoulder-width grip.", settings: "Rack safeties.", cues: "Tuck elbows.", mistakes: "Painfully narrow.", sets: "3 × 8–10", emoji: "🏋️", videoId: "" },
+      { level: "Intermediate", group: "Triceps", name: "Single-Arm DB Overhead Ext", muscle: "Triceps (Long head)", secondary: "Core", equipment: "Dumbbell", setup: "Arm beside ear.", settings: "Ribs down.", cues: "Extend straight.", mistakes: "Flaring elbow.", sets: "3 × 12", emoji: "🏋️", videoId: "1FttBdXgaIWXk-FXTzjHdjn01ykM3reRj" },
+
+      { level: "Intermediate", group: "Legs", name: "Barbell Back Squat", muscle: "Legs (Quads + glutes)", secondary: "Lower back", equipment: "Squat Rack + Barbell", setup: "Bar on upper traps.", settings: "Safeties set.", cues: "Flat back, deep squat.", mistakes: "Knees caving.", sets: "3 × 6–10", emoji: "🏋️", videoId: "" },
+      { level: "Intermediate", group: "Legs", name: "Romanian Deadlift (RDL)", muscle: "Legs (Hamstrings)", secondary: "Glutes", equipment: "Barbell / Dumbbells", setup: "Soft knee bend.", settings: "Close to legs.", cues: "Hinge hips back.", mistakes: "Rounding back.", sets: "3 × 8–12", emoji: "🦵", videoId: "" },
+      { level: "Intermediate", group: "Legs", name: "Walking Dumbbell Lunges", muscle: "Legs (Quads + glutes)", secondary: "Core", equipment: "Dumbbells", setup: "Tall torso.", settings: "Clear lane.", cues: "Step & lower back knee.", mistakes: "Wobbling.", sets: "3 × 10/leg", emoji: "🚶", videoId: "" },
+      { level: "Intermediate", group: "Legs", name: "Bulgarian Split Squats", muscle: "Legs (Quads + glutes)", secondary: "Stabilizers", equipment: "Flat Bench + DBs", setup: "Rear foot on bench.", settings: "Balance first.", cues: "Drive through front foot.", mistakes: "Heel lifting.", sets: "3 × 8–10/leg", emoji: "🦵", videoId: "" },
+      { level: "Intermediate", group: "Legs", name: "Hip Thrusts", muscle: "Legs (Glutes)", secondary: "Hamstrings", equipment: "Bench + Barbell + Pad", setup: "Upper back on bench.", settings: "Shins vertical.", cues: "Drive hips & squeeze.", mistakes: "Hyperextending.", sets: "3 × 10–12", emoji: "🍑", videoId: "" },
+
+      { level: "Intermediate", group: "Core", name: "Hanging Leg Raises", muscle: "Core / Abs", secondary: "Forearms", equipment: "Pull-up Bar", setup: "Dead hang.", settings: "Straps optional.", cues: "Raise legs curling pelvis.", mistakes: "Swinging.", sets: "3 × 10–12", emoji: "🔥", videoId: "" },
+      { level: "Intermediate", group: "Core", name: "Cable Woodchoppers", muscle: "Core / Obliques", secondary: "Shoulders", equipment: "Cable + D-Handle", setup: "Stand sideways.", settings: "Diagonal pull.", cues: "Rotate torso.", mistakes: "Only using arms.", sets: "3 × 12/side", emoji: "🪓", videoId: "" },
+      { level: "Intermediate", group: "Core", name: "Russian Twists", muscle: "Core / Obliques", secondary: "Hip flexors", equipment: "Med Ball / Plate", setup: "Lean back slightly.", settings: "Light plate.", cues: "Rotate ribcage.", mistakes: "Only arms.", sets: "3 × 20", emoji: "🔄", videoId: "" },
+
+      // ADVANCED
+      { level: "Advanced", group: "Chest", name: "Weighted Ring Dips / Deep Dips", muscle: "Chest", secondary: "Triceps, core", equipment: "Rings / Dip Belt", setup: "Rings turned out.", settings: "Secure belt.", cues: "Control below parallel.", mistakes: "Shrugging.", sets: "3 × 6–10", emoji: "💍", videoId: "" },
+      { level: "Advanced", group: "Chest", name: "Paused Incline Barbell Press", muscle: "Chest (Upper)", secondary: "Triceps", equipment: "Incline Bench + Barbell", setup: "30° incline.", settings: "Safeties set.", cues: "2s dead pause on chest.", mistakes: "Bouncing.", sets: "3 × 5–8", emoji: "🏋️", videoId: "" },
+      { level: "Advanced", group: "Chest", name: "Deficit Push-ups (Weighted)", muscle: "Chest", secondary: "Core", equipment: "Push-up Bars / Plates", setup: "Elevated hands.", settings: "Plate on back.", cues: "Deep stretch.", mistakes: "Sagging hips.", sets: "3 × 10–12", emoji: "🤸", videoId: "" },
+      { level: "Advanced", group: "Chest", name: "Archer Push-ups", muscle: "Chest", secondary: "Triceps", equipment: "Bodyweight / Parallettes", setup: "Wide grip.", settings: "Bodyweight.", cues: "Shift side to side.", mistakes: "Twisting hips.", sets: "3 × 6–8/side", emoji: "🏹", videoId: "" },
+
+      { level: "Advanced", group: "Back", name: "Conventional / Sumo Deadlift", muscle: "Back / Posterior Chain", secondary: "Glutes, hamstrings", equipment: "Barbell + Bumper Plates", setup: "Mid-foot under bar.", settings: "Flat spine.", cues: "Drive floor away.", mistakes: "Rounding back.", sets: "3 × 3–6", emoji: "🏋️", videoId: "" },
+      { level: "Advanced", group: "Back", name: "Weighted Pull-ups / Chin-ups", muscle: "Back (Lats)", secondary: "Biceps", equipment: "Pull-up Bar + Dip Belt", setup: "Dead hang.", settings: "Belt weight.", cues: "Chest to bar.", mistakes: "Kipping.", sets: "3 × 5–8", emoji: "↗", videoId: "1BJ9uosHsraB8B1aUkTxddtr8Swvj_GbB" },
+      { level: "Advanced", group: "Back", name: "Pendlay Row", muscle: "Back", secondary: "Posterior chain", equipment: "Barbell + Plates", setup: "Torso parallel.", settings: "Floor start.", cues: "Explosive row.", mistakes: "Standing up.", sets: "3 × 6–8", emoji: "🏋️", videoId: "" },
+      { level: "Advanced", group: "Back", name: "Meadows Row", muscle: "Back (Lats)", secondary: "Forearms", equipment: "Landmine Attachment", setup: "Perpendicular stance.", settings: "Straps helpful.", cues: "Drive elbow wide.", mistakes: "Twisting spine.", sets: "3 × 8–10/side", emoji: "🏋️", videoId: "" },
+
+      { level: "Advanced", group: "Shoulders", name: "Elevated Pike Push-ups", muscle: "Shoulders", secondary: "Triceps, core", equipment: "Plyo Box / Bodyweight", setup: "Feet elevated, piked.", settings: "HSPU progression.", cues: "Head forward tripod.", mistakes: "Flaring elbows.", sets: "3 × 8–10", emoji: "🤸", videoId: "" },
+      { level: "Advanced", group: "Shoulders", name: "Wall Handstand Push-ups", muscle: "Shoulders", secondary: "Triceps, core", equipment: "Wall + Mat", setup: "Locked handstand.", settings: "Cushioned mat.", cues: "Lower head forward.", mistakes: "Banana arch.", sets: "3 × 4–8", emoji: "🙃", videoId: "" },
+      { level: "Advanced", group: "Shoulders", name: "Push Press", muscle: "Shoulders", secondary: "Quads, triceps", equipment: "Squat Rack + Barbell", setup: "Front rack.", settings: "Clear space.", cues: "Shallow dip & drive.", mistakes: "Deep squat dip.", sets: "3 × 5–6", emoji: "🏋️", videoId: "" },
+      { level: "Advanced", group: "Shoulders", name: "Behind-the-Neck Smith Press", muscle: "Shoulders", secondary: "Traps", equipment: "Smith Machine / Cable", setup: "Pain-free mobility only.", settings: "Lighter load.", cues: "Lower to ear level.", mistakes: "Straining neck.", sets: "3 × 8–10", emoji: "🙆", videoId: "" },
+
+      { level: "Advanced", group: "Biceps", name: "Weighted Chin-ups", muscle: "Biceps + lats", secondary: "Core", equipment: "Pull-up Bar + Dip Belt", setup: "Underhand grip.", settings: "Dip belt.", cues: "Squeeze biceps.", mistakes: "Swinging.", sets: "3 × 6–8", emoji: "↗", videoId: "" },
+      { level: "Advanced", group: "Biceps", name: "Drag Curls", muscle: "Biceps", secondary: "Forearms", equipment: "Barbell / EZ-Bar", setup: "Bar against torso.", settings: "Lighter load.", cues: "Pull elbows back.", mistakes: "Swinging out.", sets: "3 × 10–12", emoji: "🏋️", videoId: "1Y23KHuoHMeStkSYwjMHyZXjQLr8FYB-Z" },
+      { level: "Advanced", group: "Biceps", name: "Bayesian Cable Curls", muscle: "Biceps (Long head)", secondary: "Forearms", equipment: "Dual Cable + D-Handle", setup: "Face away.", settings: "Low pulley.", cues: "Elbow pinned behind.", mistakes: "Twisting.", sets: "3 × 10–12", emoji: "🔗", videoId: "" },
+
+      { level: "Advanced", group: "Triceps", name: "Weighted Dips (Upright)", muscle: "Triceps", secondary: "Chest", equipment: "Parallel Bars + Belt", setup: "Torso upright.", settings: "Dip belt.", cues: "90° bend & press.", mistakes: "Flaring out.", sets: "3 × 6–10", emoji: "⬇️", videoId: "" },
+      { level: "Advanced", group: "Triceps", name: "JM Press", muscle: "Triceps", secondary: "Chest", equipment: "Bench + Barbell / Smith", setup: "Close-grip setup.", settings: "Safeties set.", cues: "Hybrid press/extension.", mistakes: "Going too heavy.", sets: "3 × 8–10", emoji: "🏋️", videoId: "" },
+      { level: "Advanced", group: "Triceps", name: "Ring Tricep Extensions", muscle: "Triceps", secondary: "Core", equipment: "Gymnastic Rings / TRX", setup: "Plank angle.", settings: "Lower = harder.", cues: "Head between hands.", mistakes: "Sagging hips.", sets: "3 × 10–12", emoji: "💍", videoId: "" },
+
+      { level: "Advanced", group: "Legs", name: "Front Barbell Squat", muscle: "Legs (Quads)", secondary: "Upper back, core", equipment: "Squat Rack + Barbell", setup: "Elbows high.", settings: "Safeties set.", cues: "Upright torso.", mistakes: "Elbows dropping.", sets: "3 × 5–8", emoji: "🏋️", videoId: "" },
+      { level: "Advanced", group: "Legs", name: "Deficit Romanian Deadlift", muscle: "Legs (Hamstrings)", secondary: "Lower back", equipment: "Barbell + Platform", setup: "Elevated stance.", settings: "Lighter than RDL.", cues: "Deep stretch.", mistakes: "Rounding back.", sets: "3 × 8–10", emoji: "🦵", videoId: "" },
+      { level: "Advanced", group: "Legs", name: "Pistol Squats", muscle: "Legs (Quads + glutes)", secondary: "Balance, core", equipment: "Bodyweight / KB", setup: "One leg extended.", settings: "Counterbalance opt.", cues: "Flat heel, drive up.", mistakes: "Falling back.", sets: "3 × 5–8/leg", emoji: "🦵", videoId: "" },
+      { level: "Advanced", group: "Legs", name: "Nordic Hamstring Curls", muscle: "Legs (Hamstrings)", secondary: "Glutes", equipment: "GHD / Pad", setup: "Ankles anchored.", settings: "Hips straight.", cues: "Slow eccentric.", mistakes: "Bending hips.", sets: "3 × 5–8", emoji: "🦵", videoId: "" },
+
+      { level: "Advanced", group: "Core", name: "Ab Wheel Rollouts", muscle: "Core / Abs", secondary: "Lats", equipment: "Ab Roller Wheel", setup: "Kneel, tuck pelvis.", settings: "Flat back.", cues: "Extend & pull back.", mistakes: "Arching back.", sets: "3 × 10–12", emoji: "🛞", videoId: "" },
+      { level: "Advanced", group: "Core", name: "Dragon Flags", muscle: "Core / Abs", secondary: "Lats", equipment: "Flat Bench", setup: "Grip bench behind head.", settings: "Tucked/negatives first.", cues: "Rigid straight unit.", mistakes: "Bending hips.", sets: "3 × 5–8", emoji: "🐉", videoId: "" },
+      { level: "Advanced", group: "Core", name: "Toes-to-Bar / L-Sit Hold", muscle: "Core / Abs", secondary: "Grip, hip flexors", equipment: "Pull-up Bar / Parallettes", setup: "Hang or support.", settings: "Bodyweight.", cues: "Controlled lift/hold.", mistakes: "Swinging.", sets: "3 × 8–10 / 20s", emoji: "🔥", videoId: "" }
     ];
 
-    let db = JSON.parse(
-      localStorage.getItem('fit456') ||
-      '{"weights":[],"workouts":[],"loads":[],"foods":[],"photos":[],"target":null}'
-    );
+    /* ===== DAY-WISE AUTO SCHEDULE ===== */
+    const daySchedule = {
+      0: { title: "Sunday · Active Recovery & Core", groups: ["Warm-Up", "Core"] },
+      1: { title: "Monday · Chest & Triceps", groups: ["Warm-Up", "Chest", "Triceps"] },
+      2: { title: "Tuesday · Back & Biceps", groups: ["Warm-Up", "Back", "Biceps"] },
+      3: { title: "Wednesday · Legs & Core", groups: ["Warm-Up", "Legs", "Core"] },
+      4: { title: "Thursday · Shoulders & Arms", groups: ["Warm-Up", "Shoulders", "Biceps", "Triceps"] },
+      5: { title: "Friday · Upper Body Focus", groups: ["Warm-Up", "Chest", "Back", "Shoulders"] },
+      6: { title: "Saturday · Legs & Core Power", groups: ["Warm-Up", "Legs", "Core"] }
+    };
+
+    let db = { weights: [], workouts: [], loads: [], foods: [], photos: [], target: null, level: "Beginner" };
     let session = [];
     let currentView = 'front';
     let currentStyle = 'video';
-    let currentLevel = 'All';
+    let currentLevel = 'Beginner';
 
+    function dbKey() { return 'fit456_' + (activeUser || 'guest').toLowerCase(); }
+    function loadUserDB(name) {
+      activeUser = name;
+      const saved = localStorage.getItem(dbKey());
+      db = saved ? JSON.parse(saved) : { weights: [], workouts: [], loads: [], foods: [], photos: [], target: null, level: "Beginner" };
+      currentLevel = db.level || "Beginner";
+      initSelects();
+      renderDayPlan();
+      renderLibrary();
+      renderAll();
+    }
     function save() {
-      localStorage.setItem('fit456', JSON.stringify(db));
+      localStorage.setItem(dbKey(), JSON.stringify(db));
       renderAll();
     }
 
     function showPage(id) {
-      document.querySelectorAll('.page').forEach(x => {
-        x.classList.toggle('active', x.id === id);
-      });
-      document.querySelectorAll('.tabs button').forEach(x => {
-        x.classList.toggle('active', x.dataset.page === id);
-      });
+      playSciFiSound('click');
+      document.querySelectorAll('.page').forEach(x => x.classList.toggle('active', x.id === id));
+      document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('active', x.dataset.page === id));
       if (id === 'library') renderLibrary();
+      if (id === 'weight') renderWeightChart();
+      if (id === 'loads') renderLoadChart();
+      if (id === 'profile') renderProfile();
       window.scrollTo(0, 0);
     }
 
@@ -2163,17 +1091,28 @@
       loadExercise.innerHTML = opts;
     }
 
+    function renderDayPlan() {
+      const d = new Date().getDay();
+      const plan = daySchedule[d];
+      document.getElementById('todayMissionTitle').textContent = plan.title;
+      document.getElementById('workoutName').value = plan.title;
+      const list = exercises
+        .map((e, i) => ({ e, i }))
+        .filter(x => x.e.level === currentLevel && plan.groups.includes(x.e.group));
+      document.getElementById('dayPlanCard').innerHTML = `
+        <div class="eyebrow">AUTO MISSION · ${currentLevel.toUpperCase()}</div>
+        <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px">
+          ${list.map(x => `<button class="secondary" style="font-size:11px;padding:6px 10px" onclick="workoutExercise.value=${x.i};playSciFiSound('click')">${x.e.emoji} ${x.e.name}</button>`).join('')}
+        </div>
+        <small class="note" style="display:block;margin-top:8px">Tap any exercise above to auto-select it below.</small>
+      `;
+    }
+
     function addSet() {
+      playSciFiSound('click');
       const i = +workoutExercise.value;
       const e = exercises[i];
-      const entry = {
-        name: e.name,
-        sets: +setsDone.value,
-        reps: +repsDone.value,
-        kg: +loadDone.value || 0,
-        rpe: rpeDone.value || ""
-      };
-      session.push(entry);
+      session.push({ name: e.name, sets: +setsDone.value, reps: +repsDone.value, kg: +loadDone.value || 0, rpe: rpeDone.value || "" });
       renderSession();
     }
 
@@ -2182,110 +1121,172 @@
       sessionList.innerHTML = session.length
         ? session.map((s, i) => `
             <div class="row between">
-              <div>
-                <b>${s.name}</b>
-                <div class="muted">${s.sets} sets × ${s.reps} reps · ${s.kg} kg</div>
-              </div>
+              <div><b>${s.name}</b><div class="muted">${s.sets} sets × ${s.reps} reps · ${s.kg} kg</div></div>
               <button class="ghost" onclick="session.splice(${i},1);renderSession()">Remove</button>
-            </div>
-          `).join('<hr style="border-color:#263a50">')
+            </div>`).join('<hr style="border-color:#263a50">')
         : '<small class="note">No exercises added yet.</small>';
     }
 
     function addWorkout() {
-      if (!session.length) {
-        alert('Add at least one exercise first.');
-        return;
-      }
-      db.workouts.unshift({
-        date: new Date().toISOString(),
-        name: workoutName.value || 'Workout',
-        items: [...session]
-      });
+      if (!session.length) return showModal('NO EXERCISES', 'Add at least one exercise before finishing.');
+      db.workouts.unshift({ date: new Date().toISOString(), name: workoutName.value || 'Workout', items: [...session] });
       session = [];
       renderSession();
       save();
-      alert('Workout saved! Great work.');
+      showModal('MISSION COMPLETE', 'Workout saved to your command log! Great discipline today.', true);
     }
 
     function saveWeight() {
       const v = +newWeight.value;
       const t = +targetWeight.value;
       if (t > 0) db.target = t;
-      if (v > 0) {
-        db.weights.push({ date: new Date().toISOString(), kg: v });
-      } else if (!(t > 0)) {
-        alert('Enter a valid weight or target.');
-        return;
-      }
+      if (v > 0) db.weights.push({ date: new Date().toISOString(), kg: v });
+      else if (!(t > 0)) return showModal('INVALID ENTRY', 'Enter a valid weight or target.');
       newWeight.value = '';
       save();
+      renderWeightChart();
+      playSciFiSound('success');
     }
 
     function saveLoad() {
       const e = exercises[+loadExercise.value];
       const kg = +loadKg.value;
       const reps = +loadReps.value;
-      if (!(kg >= 0 && reps > 0)) {
-        alert('Enter valid load and reps.');
-        return;
-      }
-      db.loads.unshift({
-        date: new Date().toISOString(),
-        name: e.name,
-        kg,
-        reps
-      });
-      save();
+      if (!(kg >= 0 && reps > 0)) return showModal('INVALID ENTRY', 'Enter valid load and reps.');
+      db.loads.unshift({ date: new Date().toISOString(), name: e.name, kg, reps });
       loadKg.value = '';
+      save();
+      renderLoadChart();
+      playSciFiSound('success');
     }
 
     function addFood() {
       const name = foodName.value.trim();
       const p = +protein.value;
       const c = +calories.value;
-      if (!name) {
-        alert('Enter a food name.');
-        return;
-      }
-      db.foods.unshift({
-        date: new Date().toDateString(),
-        name,
-        protein: p || 0,
-        calories: c || 0
-      });
-      foodName.value = '';
-      protein.value = '';
-      calories.value = '';
+      if (!name) return showModal('INPUT REQUIRED', 'Enter a food name.');
+      db.foods.unshift({ date: new Date().toDateString(), name, protein: p || 0, calories: c || 0 });
+      foodName.value = ''; protein.value = ''; calories.value = '';
       save();
+      playSciFiSound('click');
     }
 
-    function setLevelFilter(lvl) {
-      currentLevel = lvl;
-      document.querySelectorAll('#levelFilters button').forEach(b => {
-        b.className = b.dataset.level === lvl ? 'secondary' : 'ghost';
+    /* ===== SVG LINE CHART RENDERER ===== */
+    function buildLineChart(containerId, points, unit, color = '#35b8ff') {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      if (!points.length) {
+        box.innerHTML = `<small class="note">Add entries to see your progress graph.</small>`;
+        return;
+      }
+      const w = 320, h = 140, pad = 26;
+      const vals = points.map(p => p.v);
+      let min = Math.min(...vals), max = Math.max(...vals);
+      if (min === max) { min -= 2; max += 2; }
+      const coords = points.map((p, i) => {
+        const x = points.length === 1 ? w / 2 : pad + (i / (points.length - 1)) * (w - pad * 2);
+        const y = h - pad - ((p.v - min) / (max - min)) * (h - pad * 2);
+        return { x, y, v: p.v, label: p.label };
       });
+      const poly = coords.map(c => `${c.x},${c.y}`).join(' ');
+      box.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}">
+          <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${h - pad}" stroke="#243a54" stroke-width="1"/>
+          <line x1="${pad}" y1="${h - pad}" x2="${w - pad}" y2="${h - pad}" stroke="#243a54" stroke-width="1"/>
+          <polyline fill="none" stroke="${color}" stroke-width="3" points="${poly}" />
+          ${coords.map(c => `
+            <circle cx="${c.x}" cy="${c.y}" r="4.5" fill="${color}" stroke="#081220" stroke-width="1.5"/>
+            <text x="${c.x}" y="${c.y - 9}" fill="#d8eeff" font-size="9" text-anchor="middle">${c.v}${unit}</text>
+            <text x="${c.x}" y="${h - 8}" fill="#7f9ab5" font-size="8" text-anchor="middle">${c.label}</text>
+          `).join('')}
+        </svg>
+      `;
+    }
+
+    function renderWeightChart() {
+      const pts = db.weights.slice(-10).map(x => ({
+        v: x.kg,
+        label: new Date(x.date).toLocaleDateString(undefined, { day: '2-digit', month: 'short' })
+      }));
+      buildLineChart('weightChartBox', pts, 'kg', '#53dfa2');
+    }
+
+    function renderLoadChart() {
+      const selected = exercises[+loadExercise.value]?.name;
+      const filtered = db.loads.filter(x => x.name === selected).reverse().slice(-10);
+      const pts = filtered.map(x => ({
+        v: x.kg,
+        label: new Date(x.date).toLocaleDateString(undefined, { day: '2-digit', month: 'short' })
+      }));
+      buildLineChart('loadChartBox', pts, 'kg', '#35b8ff');
+    }
+
+    function renderProfile() {
+      document.getElementById('profName').textContent = activeUser || 'Player';
+      document.getElementById('profLevel').textContent = currentLevel;
+      document.getElementById('profWorkouts').textContent = db.workouts.length;
+      const w = db.weights;
+      document.getElementById('profWeight').textContent = w.length ? w[w.length - 1].kg.toFixed(1) + ' kg' : '— kg';
+      document.getElementById('profWeightDiff').textContent = w.length > 1
+        ? ((w[w.length - 1].kg - w[0].kg >= 0 ? '+' : '') + (w[w.length - 1].kg - w[0].kg).toFixed(1) + ' kg total')
+        : 'Log daily weight';
+
+      const wPts = w.slice(-10).map(x => ({
+        v: x.kg,
+        label: new Date(x.date).toLocaleDateString(undefined, { day: '2-digit', month: 'short' })
+      }));
+      buildLineChart('profWeightChart', wPts, 'kg', '#53dfa2');
+
+      const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const counts = [0, 0, 0, 0, 0, 0, 0];
+      db.workouts.forEach(wk => {
+        if (Date.now() - new Date(wk.date) < 7 * 86400000) counts[new Date(wk.date).getDay()]++;
+      });
+      const wkPts = days.map((d, i) => ({ v: counts[i], label: d }));
+      buildLineChart('profWorkoutChart', wkPts, '', '#ffd166');
+    }
+
+    /* ===== PHOTO 1 & 2 STYLE LIBRARY ===== */
+    function selectLevel(lvl) {
+      playSciFiSound('click');
+      currentLevel = lvl;
+      db.level = lvl;
+      localStorage.setItem(dbKey(), JSON.stringify(db));
+      document.querySelectorAll('.level-card').forEach(c => {
+        c.classList.toggle('selected', c.dataset.level === lvl);
+      });
+      renderDayPlan();
       renderLibrary();
     }
 
     function renderLibrary() {
       const q = (searchExercise.value || '').toLowerCase();
-      libraryList.innerHTML = exercises
+      const filtered = exercises
         .map((e, i) => ({ e, i }))
-        .filter(x => (currentLevel === 'All' || x.e.level === currentLevel))
-        .filter(x => (x.e.name + ' ' + x.e.level + ' ' + x.e.muscle + ' ' + x.e.equipment).toLowerCase().includes(q))
-        .map(({ e, i }) => `
+        .filter(x => x.e.level === currentLevel)
+        .filter(x => (x.e.name + ' ' + x.e.group + ' ' + x.e.muscle + ' ' + x.e.equipment).toLowerCase().includes(q));
+
+      const groups = {};
+      filtered.forEach(item => {
+        if (!groups[item.e.group]) groups[item.e.group] = [];
+        groups[item.e.group].push(item);
+      });
+
+      const html = Object.keys(groups).map(g => `
+        <div class="muscle-heading">${g} (${groups[g].length})</div>
+        ${groups[g].map(({ e, i }) => `
           <div class="card exercise">
             <div class="thumb">${e.emoji}</div>
             <div style="flex:1">
               <h3>${e.name}</h3>
               <p>${e.equipment} · ${e.muscle}</p>
-              <span class="pill">${e.level}</span>
               <span class="pill">${e.sets}</span>
             </div>
             <button class="secondary" onclick="detail(${i})">Guide</button>
-          </div>
-        `).join('') || '<div class="card"><small class="note">No exercises found.</small></div>';
+          </div>`).join('')}
+      `).join('');
+
+      libraryList.innerHTML = html || '<div class="card"><small class="note">No exercises found.</small></div>';
     }
 
     function targetGroup(e) {
@@ -2299,16 +1300,10 @@
     }
 
     function anatomySvg(group, view) {
-      const back = view === 'back';
-      const arm = group === 'arms';
-      const chest = group === 'chest';
-      const core = group === 'core';
-      const legs = group === 'legs';
-      const backMuscle = group === 'back';
+      const back = view === 'back', arm = group === 'arms', chest = group === 'chest', core = group === 'core', legs = group === 'legs', backMuscle = group === 'back';
       const active = g => g ? 'target' : 'muscle';
-
       return `
-        <svg class="anatomy" viewBox="0 0 160 220" role="img" aria-label="Anatomical muscle target illustration">
+        <svg class="anatomy" viewBox="0 0 160 220">
           <ellipse class="skin" cx="80" cy="20" rx="13" ry="16"/>
           <path class="skin" d="M58 40 Q80 32 102 40 L112 83 Q104 101 99 116 L61 116 Q56 100 48 83Z"/>
           <path class="${active(arm)}" d="M53 47 Q39 48 34 66 L24 104 Q22 113 31 115 Q39 116 42 105 L57 70Z M107 47 Q121 48 126 66 L136 104 Q138 113 129 115 Q121 116 118 105 L103 70Z"/>
@@ -2318,22 +1313,20 @@
           <path class="detail" d="M80 74 V113 M65 84 H95 M64 96 H96 M64 106 H96"/>
           <path class="${active(legs)}" d="M61 115 L79 115 L75 202 Q72 211 63 208 L53 204Z M81 115 L99 115 L107 204 Q98 211 89 202Z"/>
           <path class="detail" d="M80 116 V199"/>
-        </svg>
-      `;
+        </svg>`;
     }
 
     function detail(i) {
+      playSciFiSound('click');
       const e = exercises[i];
       const group = targetGroup(e);
       currentStyle = e.videoId ? 'video' : 'trainer';
-
       exerciseDetail.classList.remove('hide');
       exerciseDetail.innerHTML = `
         <div class="row between">
           <b>[${e.level}] ${e.name}</b>
           <button class="ghost" onclick="exerciseDetail.classList.add('hide')">Close</button>
         </div>
-
         <div class="demo-controls">
           <button class="secondary" onclick="setStyle('video')">3D Video</button>
           <button class="secondary" onclick="setStyle('trainer')">3D Trainer</button>
@@ -2342,72 +1335,30 @@
           <button class="ghost" onclick="setView('side')">Side</button>
           <button class="ghost" onclick="setView('back')">Back</button>
         </div>
-
         <div class="visual ${currentView} ${currentStyle}-mode" id="visual">
-          <span class="label" id="visualLabel">
-            ${currentStyle === 'video' ? '3D VIDEO · DRIVE' : 'TRAINER DEMO · ' + currentView.toUpperCase()}
-          </span>
-
-          <video
-            id="driveVideo"
-            src="${e.videoId ? 'https://drive.google.com/uc?export=download&id=' + e.videoId : ''}"
-            autoplay
-            loop
-            muted
-            playsinline
-            controls
-          ></video>
-
+          <span class="label" id="visualLabel">${currentStyle === 'video' ? '3D VIDEO · DRIVE' : 'TRAINER DEMO · ' + currentView.toUpperCase()}</span>
+          <video id="driveVideo" src="${e.videoId ? 'https://drive.google.com/uc?export=download&id=' + e.videoId : ''}" autoplay loop muted playsinline controls></video>
           <div class="equipment"></div>
           <div class="demo-stage">
-            <div class="figure">
-              <div class="head"></div>
-              <div class="torso"></div>
-              <div class="arm l"></div>
-              <div class="arm r"></div>
-              <div class="legs"></div>
-            </div>
+            <div class="figure"><div class="head"></div><div class="torso"></div><div class="arm l"></div><div class="arm r"></div><div class="legs"></div></div>
             ${anatomySvg(group, currentView)}
           </div>
         </div>
-
         <div class="phase" id="phaseText">Movement phase: controlled lowering · repeat slowly</div>
-
         <div class="row between">
-          <div class="muscles">
-            <span class="muscle">TARGET: ${e.muscle}</span>
-            <span class="pill">Secondary: ${e.secondary}</span>
-          </div>
-          <div class="repbox">
-            <button class="secondary" onclick="changeRep(-1)">−</button>
-            <strong id="repCount">0</strong>
-            <button onclick="changeRep(1)">+ Rep</button>
-          </div>
+          <div class="muscles"><span class="muscle">TARGET: ${e.muscle}</span><span class="pill">Secondary: ${e.secondary}</span></div>
+          <div class="repbox"><button class="secondary" onclick="changeRep(-1)">−</button><strong id="repCount">0</strong><button onclick="changeRep(1)">+ Rep</button></div>
         </div>
-
         <p><b>Equipment</b><br>${e.equipment}</p>
         <p><b>Machine / setup settings</b><br>${e.settings}</p>
         <p><b>Body position</b><br>${e.setup}</p>
         <p><b>Movement cues</b><br>${e.cues}</p>
         <p><b>Common mistakes</b><br>${e.mistakes}</p>
         <span class="pill">Suggested: ${e.sets}</span>
-
-        <p class="note">
-          The anatomy illustration highlights the main target region; it is an educational schematic, not a medical-grade 3D model.
-          The trainer animation is illustrative rather than motion-capture accurate.
-          Machine dimensions and numbered settings vary by manufacturer; use a pain-free range and ask a qualified trainer to verify your setup.
-        </p>
-
-        <button onclick="workoutExercise.value=${i};showPage('workout')">Add to today's workout</button>
-      `;
-
+        <div style="margin-top:12px"><button onclick="workoutExercise.value=${i};showPage('workout')">Add to today's workout</button></div>`;
       const v = document.getElementById('driveVideo');
-      if (v && e.videoId) {
-        v.play().catch(() => {});
-      }
-
+      if (v && e.videoId) v.play().catch(() => {});
       window.activeDemoGroup = group;
-      window.activeDemoExercise = e;
       window.demoReps = 0;
       exerciseDetail.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -2416,32 +1367,16 @@
       window.demoReps = Math.max(0, (window.demoReps || 0) + n);
       const el = document.getElementById('repCount');
       if (el) el.textContent = window.demoReps;
-      const phase = document.getElementById('phaseText');
-      if (phase) {
-        phase.textContent = window.demoReps
-          ? 'Rep ' + window.demoReps + ' counted · reset and control the next repetition'
-          : 'Movement phase: start position · begin with control';
-      }
     }
-
     function setView(v) {
       currentView = v;
       const el = document.getElementById('visual');
       if (!el) return;
       el.classList.remove('front', 'side', 'back');
       el.classList.add(v);
-      const lab = document.getElementById('visualLabel');
-      if (lab) {
-        lab.textContent = currentStyle === 'video'
-          ? '3D VIDEO · DRIVE'
-          : (currentStyle === 'trainer' ? 'TRAINER DEMO' : 'ANATOMY TARGET') + ' · ' + v.toUpperCase();
-      }
       const svg = el.querySelector('.anatomy');
-      if (svg && window.activeDemoGroup) {
-        svg.outerHTML = anatomySvg(window.activeDemoGroup, v);
-      }
+      if (svg && window.activeDemoGroup) svg.outerHTML = anatomySvg(window.activeDemoGroup, v);
     }
-
     function setStyle(s) {
       currentStyle = s;
       const el = document.getElementById('visual');
@@ -2449,30 +1384,16 @@
       el.classList.toggle('video-mode', s === 'video');
       el.classList.toggle('anatomy-mode', s === 'anatomy');
       el.classList.toggle('trainer-mode', s === 'trainer');
-
       const vid = document.getElementById('driveVideo');
-      if (vid) {
-        if (s === 'video') vid.play().catch(() => {});
-        else vid.pause();
-      }
-
-      const lab = document.getElementById('visualLabel');
-      if (lab) {
-        lab.textContent = s === 'video'
-          ? '3D VIDEO · DRIVE'
-          : (s === 'trainer' ? 'TRAINER DEMO' : 'ANATOMY TARGET') + ' · ' + currentView.toUpperCase();
-      }
+      if (vid) { if (s === 'video') vid.play().catch(() => {}); else vid.pause(); }
     }
 
-    function fmt(d) {
-      return new Date(d).toLocaleDateString();
-    }
+    function fmt(d) { return new Date(d).toLocaleDateString(); }
 
     function renderAll() {
       const w = db.weights;
       const latest = w.length ? w[w.length - 1].kg : null;
       const first = w.length ? w[0].kg : null;
-
       dashWeight.textContent = latest === null ? '— kg' : latest.toFixed(1) + ' kg';
       dashTarget.textContent = db.target ? db.target + ' kg' : '— kg';
       weightChange.textContent = w.length > 1
@@ -2480,77 +1401,40 @@
         : 'Add entries regularly';
       dashWorkouts.textContent = db.workouts.length;
       dashPR.textContent = new Set(db.loads.map(x => x.name)).size;
-
       const week = db.workouts.filter(x => Date.now() - new Date(x.date) < 7 * 86400000).length;
       weekCount.textContent = week + ' sessions';
       weekBar.style.width = Math.min(100, week / 5 * 100) + '%';
 
       weightHistory.innerHTML = w.length
-        ? [...w].reverse().map(x => `
-            <div class="row between">
-              <span>${fmt(x.date)}</span>
-              <b>${x.kg.toFixed(1)} kg</b>
-            </div>
-          `).join('<hr style="border-color:#263a50">')
+        ? [...w].reverse().map(x => `<div class="row between"><span>${fmt(x.date)}</span><b>${x.kg.toFixed(1)} kg</b></div>`).join('<hr style="border-color:#263a50">')
         : '<small class="note">Your entries will appear here.</small>';
 
       loadHistory.innerHTML = db.loads.length
-        ? db.loads.map(x => `
-            <div class="row between">
-              <div>
-                <b>${x.name}</b>
-                <div class="muted">${fmt(x.date)} · ${x.reps} reps</div>
-              </div>
-              <b>${x.kg} kg</b>
-            </div>
-            <hr style="border-color:#263a50">
-          `).join('')
+        ? db.loads.map(x => `<div class="row between"><div><b>${x.name}</b><div class="muted">${fmt(x.date)} · ${x.reps} reps</div></div><b>${x.kg} kg</b></div><hr style="border-color:#263a50">`).join('')
         : 'No records yet.';
 
       workoutHistory.innerHTML = db.workouts.length
-        ? db.workouts.map(x => `
-            <b>${x.name}</b>
-            <div class="muted">${fmt(x.date)} · ${x.items.length} exercises</div>
-            <ul>
-              ${x.items.map(s => `<li>${s.name}: ${s.sets} × ${s.reps} @ ${s.kg} kg</li>`).join('')}
-            </ul>
-            <hr style="border-color:#263a50">
-          `).join('')
+        ? db.workouts.map(x => `<b>${x.name}</b><div class="muted">${fmt(x.date)} · ${x.items.length} exercises</div><ul>${x.items.map(s => `<li>${s.name}: ${s.sets} × ${s.reps} @ ${s.kg} kg</li>`).join('')}</ul><hr style="border-color:#263a50">`).join('')
         : 'No workouts saved yet.';
 
       const today = db.foods.filter(x => x.date === new Date().toDateString());
       proteinTotal.textContent = today.reduce((a, x) => a + x.protein, 0) + ' g protein';
       foodList.innerHTML = today.length
-        ? today.map(x => `
-            <div class="row between">
-              <span>${x.name}</span>
-              <b>${x.protein} g</b>
-            </div>
-          `).join('')
+        ? today.map(x => `<div class="row between"><span>${x.name}</span><b>${x.protein} g</b></div>`).join('')
         : 'No meals added today.';
 
-      photos.innerHTML = db.photos
-        .map(x => `<img src="${x}" style="width:100%;border-radius:12px">`)
-        .join('');
-
+      photos.innerHTML = db.photos.map(x => `<img src="${x}" style="width:100%;border-radius:12px">`).join('');
       targetWeight.value = db.target || '';
     }
 
     function savePhoto(ev) {
       const file = ev.target.files[0];
       if (!file) return;
-      if (file.size > 1200000) {
-        alert('Choose a photo under 1.2 MB to keep local storage manageable.');
-        return;
-      }
+      if (file.size > 1200000) return showModal('FILE TOO LARGE', 'Choose a photo under 1.2 MB.');
       const r = new FileReader();
-      r.onload = () => {
-        db.photos.push(r.result);
-        save();
-      };
+      r.onload = () => { db.photos.push(r.result); save(); };
       r.readAsDataURL(file);
     }
-
     function exportData() {
       const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
@@ -2559,7 +1443,6 @@
       a.click();
       URL.revokeObjectURL(a.href);
     }
-
     function importData(ev) {
       const f = ev.target.files[0];
       if (!f) return;
@@ -2570,17 +1453,13 @@
           if (!d.weights || !d.workouts) throw 0;
           db = d;
           save();
-          alert('Backup imported.');
+          showModal('IMPORT SUCCESS', 'Backup data restored.', true);
         } catch (e) {
-          alert('Invalid backup file.');
+          showModal('IMPORT FAILED', 'Invalid backup file.');
         }
       };
       r.readAsText(f);
     }
-
-    initSelects();
-    renderLibrary();
-    renderAll();
   </script>
 </body>
 </html>
