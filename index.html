@@ -649,7 +649,7 @@
       </div>
       <div class="card">
         <label>Workout name</label>
-        <input class="field" id="workoutName" value="Arms + Core Day" placeholder="e.g. Push day">
+        <input class="field" id="workoutName" value="Beginner Foundation" placeholder="e.g. Push day">
         <label>Choose exercise</label>
         <select class="field" id="workoutExercise"></select>
         <div class="grid">
@@ -733,7 +733,14 @@
       <div class="section">
         <h2>Exercise &amp; equipment guide</h2>
       </div>
-      <input class="field" id="searchExercise" placeholder="Search exercise, muscle or equipment…" oninput="renderLibrary()">
+      <div class="demo-controls" id="levelFilters">
+        <button class="secondary" data-level="All" onclick="setLevelFilter('All')">All</button>
+        <button class="ghost" data-level="Warm-Up" onclick="setLevelFilter('Warm-Up')">Warm-Up</button>
+        <button class="ghost" data-level="Beginner" onclick="setLevelFilter('Beginner')">Beginner</button>
+        <button class="ghost" data-level="Intermediate" onclick="setLevelFilter('Intermediate')">Intermediate</button>
+        <button class="ghost" data-level="Advanced" onclick="setLevelFilter('Advanced')">Advanced</button>
+      </div>
+      <input class="field" id="searchExercise" placeholder="Search exercise, level, muscle or equipment…" oninput="renderLibrary()">
       <div id="libraryList"></div>
       <div id="exerciseDetail" class="card hide"></div>
     </section>
@@ -805,139 +812,199 @@
 
   <script>
     const exercises = [
+      // === GLOBAL & MUSCLE-SPECIFIC WARM-UPS ===
       {
-        name: "Barbell Curl",
-        muscle: "Biceps brachii",
-        secondary: "Brachialis, forearms",
-        equipment: "Barbell + plates",
-        setup: "Stand tall; feet hip-width. Hold bar just outside hips, palms forward. Keep elbows close to your sides; do not swing.",
-        settings: "Choose a load you can curl without leaning. Use a straight or EZ bar according to wrist comfort.",
-        cues: "Curl toward shoulders; pause and squeeze; lower slowly for 2–3 seconds.",
-        mistakes: "Swinging torso, elbows drifting forward, using momentum.",
-        sets: "3 × 12",
-        type: "Free weight",
-        emoji: "🏋️",
-        videoId: "1Y23KHuoHMeStkSYwjMHyZXjQLr8FYB-Z"
+        level: "Warm-Up",
+        name: "Arm Circles & Shoulder Dislocates",
+        muscle: "Shoulders / Mobility",
+        secondary: "Upper back, chest",
+        equipment: "PVC Pipe / Resistance Band",
+        setup: "Stand tall with feet hip-width apart and hold the pipe/band wide.",
+        settings: "Use light tension; keep movements smooth and pain-free.",
+        cues: "10 forward/backward arm circles, then 10 slow shoulder dislocates.",
+        mistakes: "Forcing the range, arching lower back.",
+        sets: "2 × 10",
+        type: "Warm-up",
+        emoji: "🔥",
+        videoId: ""
       },
       {
-        name: "Hammer Curl",
-        muscle: "Brachialis + biceps",
-        secondary: "Brachioradialis",
-        equipment: "Pair of dumbbells",
-        setup: "Stand or sit upright. Hold dumbbells beside thighs with palms facing each other; elbows near ribs.",
-        settings: "Neutral grip throughout; select equal dumbbells that allow full controlled range.",
-        cues: "Curl without rotating wrists; lower slowly.",
-        mistakes: "Swinging, shrugging shoulders, half reps.",
+        level: "Warm-Up",
+        name: "Torso Twists & Cat-Cow Stretch",
+        muscle: "Core / Spine",
+        secondary: "Lower back, hips",
+        equipment: "Yoga Mat",
+        setup: "Start standing for torso twists; move to hands and knees on mat for Cat-Cow.",
+        settings: "No load needed; focus on breathing.",
+        cues: "Alternate arching and rounding the spine slowly with each breath.",
+        mistakes: "Rushing reps, holding breath.",
+        sets: "1–2 mins",
+        type: "Warm-up",
+        emoji: "🧘",
+        videoId: ""
+      },
+      {
+        level: "Warm-Up",
+        name: "Wrist, Hip Circles & Scapular Activation",
+        muscle: "Joints & Scapula",
+        secondary: "Forearms, lats, core",
+        equipment: "Pull-up Bar / Floor",
+        setup: "Rotate wrists and hips, then perform scapular pull-ups or push-ups.",
+        settings: "Bodyweight only.",
+        cues: "Depress and retract shoulder blades smoothly without bending elbows.",
+        mistakes: "Bending elbows, shrugging into ears.",
+        sets: "2 × 10",
+        type: "Warm-up",
+        emoji: "⚡",
+        videoId: ""
+      },
+      {
+        level: "Warm-Up",
+        name: "Light Cardio Warm-Up",
+        muscle: "Full Body",
+        secondary: "Cardiovascular",
+        equipment: "Treadmill / Cross Trainer / Rowing Machine",
+        setup: "Brisk walk or light steady pace before lifting.",
+        settings: "Easy conversational pace (3–5 mins).",
+        cues: "Raise body temperature and heart rate without causing fatigue.",
+        mistakes: "Going too fast before strength training.",
+        sets: "3–5 mins",
+        type: "Warm-up",
+        emoji: "🏃",
+        videoId: ""
+      },
+      {
+        level: "Warm-Up",
+        name: "Chest Day Warm-Up Sets",
+        muscle: "Chest",
+        secondary: "Shoulders, triceps",
+        equipment: "Resistance Band + Empty Bar / Light Dumbbells",
+        setup: "Perform band pull-aparts followed by light chest press.",
+        settings: "Very light weight for activation.",
+        cues: "1 set light band pull-aparts + 1 set empty bar/light DB press (15 reps).",
+        mistakes: "Using heavy working weight on warm-up.",
+        sets: "2 × 15",
+        type: "Warm-up",
+        emoji: "🔥",
+        videoId: ""
+      },
+      {
+        level: "Warm-Up",
+        name: "Back Day Warm-Up Sets",
+        muscle: "Back",
+        secondary: "Lats, biceps",
+        equipment: "Pull-up Bar + Lat Pulldown Machine",
+        setup: "Hang from pull-up bar for scapular pulls, then sit at lat pulldown.",
+        settings: "Light stack weight.",
+        cues: "1 set scapular pull-ups (10 reps) + 1 set light lat pulldown (15 reps).",
+        mistakes: "Using momentum.",
+        sets: "1×10 + 1×15",
+        type: "Warm-up",
+        emoji: "🔥",
+        videoId: ""
+      },
+      {
+        level: "Warm-Up",
+        name: "Shoulder Day Warm-Up Sets",
+        muscle: "Shoulders",
+        secondary: "Rotator cuff",
+        equipment: "Cable Machine / Light Dumbbells",
+        setup: "Keep elbow tucked to side for cable external rotations.",
+        settings: "Lightest cable pin or 2 kg dumbbells.",
+        cues: "1 set external rotations (12/side) + 1 set light front/lateral raise (12 reps).",
+        mistakes: "Swinging arms.",
+        sets: "2 × 12",
+        type: "Warm-up",
+        emoji: "🔥",
+        videoId: ""
+      },
+      {
+        level: "Warm-Up",
+        name: "Leg Day Warm-Up Sets",
+        muscle: "Legs",
+        secondary: "Hips, glutes",
+        equipment: "Bodyweight + Leg Press Machine",
+        setup: "Hold support for leg swings; then do bodyweight squats and light leg press.",
+        settings: "Empty/light sled on leg press.",
+        cues: "Leg swings (front/side) + bodyweight squats (15) + light leg press (15).",
+        mistakes: "Bouncing at the bottom.",
+        sets: "1×15 each",
+        type: "Warm-up",
+        emoji: "🔥",
+        videoId: ""
+      },
+
+      // === 1. BEGINNER LEVEL ===
+      // Chest
+      {
+        level: "Beginner",
+        name: "Machine Chest Press",
+        muscle: "Chest",
+        secondary: "Triceps, anterior deltoid",
+        equipment: "Seated Chest Press Machine",
+        setup: "Adjust seat height so handles align with mid-chest; back flat against pad.",
+        settings: "Light-to-moderate pin weight; feet planted firmly.",
+        cues: "Press handles forward smoothly; pause briefly; return under control.",
+        mistakes: "Locking elbows hard, shrugging shoulders, lifting back off pad.",
         sets: "3 × 12",
-        type: "Free weight",
+        type: "Machine",
         emoji: "💪",
-        videoId: "15ImO19qsgkNuoPMoLcMaB1Mvk9tJkfLb"
+        videoId: ""
       },
       {
-        name: "Concentration Curl",
-        muscle: "Biceps brachii",
-        secondary: "Brachialis",
-        equipment: "Dumbbell + flat bench",
-        setup: "Sit with feet wide. Brace upper arm against inner thigh just above elbow; wrist stays neutral.",
-        settings: "Use a light-to-moderate dumbbell. One arm at a time; do not force the bottom stretch.",
-        cues: "Curl toward shoulder; squeeze; lower with control.",
-        mistakes: "Moving upper arm, twisting torso, bouncing.",
-        sets: "3 × 10",
-        type: "Free weight",
-        emoji: "🪑",
-        videoId: "1ydG8u6dJIlbWEP8pO3EGsld72WciR8UN"
-      },
-      {
-        name: "Chin-Up",
-        muscle: "Biceps + latissimus dorsi",
-        secondary: "Upper back, core",
-        equipment: "Pull-up bar",
-        setup: "Use a supinated grip (palms toward you), around shoulder width. Start from a controlled hang with shoulders engaged.",
-        settings: "Bar must be securely fixed and rated for bodyweight. Use an assisted machine or band if needed.",
-        cues: "Pull chest upward; bring chin over bar without craning neck; lower under control.",
-        mistakes: "Kipping, swinging, shrugging into ears, dropping suddenly.",
-        sets: "2 × 8",
-        type: "Bodyweight",
-        emoji: "↗",
-        videoId: "1BJ9uosHsraB8B1aUkTxddtr8Swvj_GbB"
-      },
-      {
-        name: "Cable Triceps Pushdown",
-        muscle: "Triceps brachii — all heads",
-        secondary: "Anconeus",
-        equipment: "Cable station + rope or straight bar",
-        setup: "Set pulley at the highest position. Stand close, stagger stance slightly; elbows tucked beside torso; shoulders relaxed.",
-        settings: "Pulley: top. Attach rope or straight bar. Choose a load that allows elbows to remain still; stack increments vary by machine.",
-        cues: "Extend elbows until arms are straight without locking hard; separate rope ends slightly; return slowly.",
-        mistakes: "Leaning bodyweight onto cable, elbows flaring, shoulders rolling forward.",
+        level: "Beginner",
+        name: "Pec Deck Fly (Butterfly)",
+        muscle: "Chest",
+        secondary: "Anterior deltoid",
+        equipment: "Pec Deck Machine",
+        setup: "Seat so elbows are slightly below shoulder level; chest lifted.",
+        settings: "Use a comfortable stretch setting so shoulders do not hurt.",
+        cues: "Bring arms together squeezing chest; open slowly.",
+        mistakes: "Going too far back, slamming weights.",
         sets: "3 × 12",
-        type: "Cable machine",
-        emoji: "🔗",
-        videoId: "12PLMJZSV1cIBrr5WWh0seWrgT1hrez9Y"
+        type: "Machine",
+        emoji: "🦋",
+        videoId: ""
       },
       {
-        name: "Overhead Dumbbell Extension",
-        muscle: "Triceps long head emphasis",
-        secondary: "Other triceps heads, core",
-        equipment: "One dumbbell",
-        setup: "Stand or sit tall. Hold one dumbbell with both hands overhead; upper arms point upward beside ears.",
-        settings: "Start light. Keep ribs down and spine neutral; use a comfortable shoulder range.",
-        cues: "Bend elbows to lower dumbbell behind head; extend elbows to raise it.",
-        mistakes: "Arching lower back, elbows flaring excessively, lowering too far.",
+        level: "Beginner",
+        name: "Incline Push-ups",
+        muscle: "Chest",
+        secondary: "Triceps, core",
+        equipment: "Flat Bench / Smith Machine Bar",
+        setup: "Hands slightly wider than shoulders on elevated bench/bar; body straight.",
+        settings: "Higher elevation makes it easier.",
+        cues: "Lower chest to edge with elbows angled 45°; push away.",
+        mistakes: "Sagging hips, flaring elbows straight out.",
         sets: "3 × 12",
-        type: "Free weight",
-        emoji: "🏋️",
-        videoId: "1FttBdXgaIWXk-FXTzjHdjn01ykM3reRj"
-      },
-      {
-        name: "Bench Dips",
-        muscle: "Triceps",
-        secondary: "Anterior deltoid, chest",
-        equipment: "Stable bench or dip station",
-        setup: "Hands on a stable bench edge, fingers forward; shoulders down. Keep hips close to bench and knees bent to reduce difficulty.",
-        settings: "Use a non-slip, stable bench. Limit depth to a pain-free shoulder range; parallel bars may be preferable if comfortable.",
-        cues: "Bend elbows backward; lower only as far as shoulders tolerate; press up.",
-        mistakes: "Dropping too deep, shoulders rolling forward, unstable bench.",
-        sets: "2 × 10",
-        type: "Bodyweight",
-        emoji: "⬇️",
-        videoId: "16GX54InYWPEPa8GlLztI5rKCf_r6uXya"
-      },
-      {
-        name: "Close-Grip Push-Up",
-        muscle: "Triceps",
-        secondary: "Chest, anterior deltoids, core",
-        equipment: "Exercise mat / floor",
-        setup: "Hands just inside shoulder width (not necessarily touching); body in straight line; brace abdomen and glutes.",
-        settings: "Elevate hands on bench to make easier; progress to floor when controlled.",
-        cues: "Lower chest between hands with elbows angled back; press floor away.",
-        mistakes: "Flaring elbows, sagging hips, hands painfully close.",
-        sets: "2 × 10",
         type: "Bodyweight",
         emoji: "🤸",
-        videoId: "1MY2kWcZrDjIySwW7LocUNaQ4K1swHU6I"
+        videoId: ""
       },
       {
-        name: "Bench Press",
-        muscle: "Pectoralis major",
+        level: "Beginner",
+        name: "Flat Dumbbell Press",
+        muscle: "Chest",
         secondary: "Triceps, anterior deltoid",
-        equipment: "Bench + barbell + rack",
-        setup: "Eyes under bar; feet planted; shoulder blades gently set back; grip slightly wider than shoulders.",
-        settings: "Set rack hooks so bar unracks without shoulder reach. Use safety arms or a spotter. Start light.",
-        cues: "Lower toward mid/lower chest with wrists stacked; press up smoothly.",
-        mistakes: "Bouncing bar, wrists folding back, lifting hips.",
-        sets: "3 × 8–12",
+        equipment: "Flat Bench + Dumbbells",
+        setup: "Lie flat, feet planted, shoulder blades retracted.",
+        settings: "Start with manageable dumbbells you can control evenly.",
+        cues: "Lower dumbbells near chest level; press up and slightly inward.",
+        mistakes: "Bouncing at bottom, clanging dumbbells hard at top.",
+        sets: "3 × 10–12",
         type: "Free weight",
         emoji: "🏋️",
-        videoId: "1kaA0HvvfgqXv2Ee-bjwz8Y-P4A8ddY9U"
+        videoId: ""
       },
+      // Back
       {
-        name: "Lat Pulldown",
-        muscle: "Latissimus dorsi",
-        secondary: "Biceps, teres major, mid-back",
-        equipment: "Lat pulldown machine + long bar",
-        setup: "Set thigh pad snug over thighs. Sit tall with feet flat; grip just outside shoulders; lean back slightly.",
-        settings: "Thigh pad: secure, not crushing. Pulley: top. Pull bar to upper chest, not behind neck.",
+        level: "Beginner",
+        name: "Wide-Grip Lat Pulldown",
+        muscle: "Back (Latissimus dorsi)",
+        secondary: "Biceps, mid-back",
+        equipment: "Lat Pulldown Cable Machine",
+        setup: "Set thigh pad snug over thighs. Sit tall with feet flat; grip outside shoulders.",
+        settings: "Pulley at top; pull bar to upper chest.",
         cues: "Drive elbows down toward ribs; control bar upward.",
         mistakes: "Pulling behind neck, excessive rocking, shrugging.",
         sets: "3 × 10–12",
@@ -946,18 +1013,1122 @@
         videoId: "1rL6XqE2sCsCnbK4wnYucjsl5eDHjrl0y"
       },
       {
-        name: "Leg Press",
-        muscle: "Quadriceps + gluteus maximus",
-        secondary: "Hamstrings, calves",
-        equipment: "45° or horizontal leg press",
-        setup: "Back and hips supported. Feet about shoulder-width on platform; knees track in line with toes.",
-        settings: "Adjust seat so bottom position does not force pelvis to curl off pad. Start with empty/light sled.",
-        cues: "Lower under control to comfortable depth; press through whole foot without locking knees.",
-        mistakes: "Knees collapsing inward, heels lifting, excessive depth, locking knees.",
+        level: "Beginner",
+        name: "Seated Cable Row (Close Grip)",
+        muscle: "Back",
+        secondary: "Biceps, rear delts",
+        equipment: "Cable Rowing Machine + V-Handle",
+        setup: "Feet on platform, knees slightly bent, spine tall.",
+        settings: "Select light pin weight; keep torso upright.",
+        cues: "Pull handle to lower ribs squeezing shoulder blades; extend slowly.",
+        mistakes: "Rounding back, jerking with lower back.",
+        sets: "3 × 12",
+        type: "Cable machine",
+        emoji: "🚣",
+        videoId: ""
+      },
+      {
+        level: "Beginner",
+        name: "Machine Assisted Pull-ups",
+        muscle: "Back (Latissimus dorsi)",
+        secondary: "Biceps, core",
+        equipment: "Assisted Pull-up/Dip Machine",
+        setup: "Place knees on pad, grip bar wider than shoulders.",
+        settings: "Higher counter-weight gives more assistance.",
+        cues: "Pull chest up toward bar; lower fully with control.",
+        mistakes: "Half reps, dropping rapidly.",
+        sets: "3 × 8–10",
+        type: "Machine",
+        emoji: "↗",
+        videoId: ""
+      },
+      {
+        level: "Beginner",
+        name: "Straight-Arm Cable Pulldown",
+        muscle: "Back (Lats)",
+        secondary: "Triceps long head, core",
+        equipment: "High Cable Pulley + Straight Bar",
+        setup: "Stand back from cable, slight hinge at hips, arms straight.",
+        settings: "High pulley setting with light weight.",
+        cues: "Sweep bar down toward thighs keeping arms straight; pause.",
+        mistakes: "Bending elbows into a pushdown, swinging torso.",
+        sets: "3 × 12",
+        type: "Cable machine",
+        emoji: "🔗",
+        videoId: ""
+      },
+      // Shoulders
+      {
+        level: "Beginner",
+        name: "Machine Overhead Press",
+        muscle: "Shoulders",
+        secondary: "Triceps",
+        equipment: "Seated Shoulder Press Machine",
+        setup: "Back firmly against pad, handles at ear/shoulder height.",
+        settings: "Adjust seat so range feels comfortable on shoulders.",
+        cues: "Press upward smoothly; lower with control to ear level.",
+        mistakes: "Arching lower back, locking elbows aggressively.",
+        sets: "3 × 10–12",
+        type: "Machine",
+        emoji: "🙆",
+        videoId: ""
+      },
+      {
+        level: "Beginner",
+        name: "Dumbbell Lateral Raises",
+        muscle: "Shoulders (Side delts)",
+        secondary: "Upper traps",
+        equipment: "Dumbbells",
+        setup: "Stand tall, dumbbells at sides, slight bend in elbows.",
+        settings: "Use light dumbbells for strict form.",
+        cues: "Raise arms out to sides up to shoulder height; lower slowly.",
+        mistakes: "Swinging hips, shrugging shoulders up.",
+        sets: "3 × 12–15",
+        type: "Free weight",
+        emoji: "🦅",
+        videoId: ""
+      },
+      {
+        level: "Beginner",
+        name: "Dumbbell Front Raises",
+        muscle: "Shoulders (Front delts)",
+        secondary: "Upper chest",
+        equipment: "Dumbbells",
+        setup: "Stand upright holding dumbbells in front of thighs.",
+        settings: "Light weight; brace core.",
+        cues: "Lift arms in front to shoulder height; lower with control.",
+        mistakes: "Leaning back, using momentum.",
+        sets: "3 × 12",
+        type: "Free weight",
+        emoji: "🙌",
+        videoId: ""
+      },
+      {
+        level: "Beginner",
+        name: "Reverse Pec Deck Fly",
+        muscle: "Shoulders (Rear delts)",
+        secondary: "Upper back, rhomboids",
+        equipment: "Pec Deck Machine (Reverse setting)",
+        setup: "Face the pad, chest supported, handles at shoulder level.",
+        settings: "Arms set fully forward for reverse fly position.",
+        cues: "Open arms wide squeezing rear delts; return slowly.",
+        mistakes: "Shrugging traps, bending elbows too much.",
+        sets: "3 × 12–15",
+        type: "Machine",
+        emoji: "🦋",
+        videoId: ""
+      },
+      // Biceps
+      {
+        level: "Beginner",
+        name: "Dumbbell Bicep Curls",
+        muscle: "Biceps brachii",
+        secondary: "Brachialis, forearms",
+        equipment: "Dumbbells",
+        setup: "Stand tall, elbows pinned to sides, palms forward.",
+        settings: "Equal light-to-moderate dumbbells.",
+        cues: "Curl weights toward shoulders; squeeze; lower slowly.",
+        mistakes: "Swinging torso, elbows drifting forward.",
+        sets: "3 × 12",
+        type: "Free weight",
+        emoji: "💪",
+        videoId: ""
+      },
+      {
+        level: "Beginner",
+        name: "Cable Bicep Curls",
+        muscle: "Biceps brachii",
+        secondary: "Forearms",
+        equipment: "Low Cable Pulley + Straight/EZ Bar",
+        setup: "Stand close to low pulley, grip bar underhand, elbows tucked.",
+        settings: "Pulley at lowest pin position.",
+        cues: "Curl bar up maintaining constant cable tension; lower slowly.",
+        mistakes: "Leaning back, lifting elbows.",
+        sets: "3 × 12",
+        type: "Cable machine",
+        emoji: "🔗",
+        videoId: ""
+      },
+      {
+        level: "Beginner",
+        name: "Hammer Curls",
+        muscle: "Biceps (Brachialis)",
+        secondary: "Brachioradialis",
+        equipment: "Dumbbells",
+        setup: "Stand or sit upright. Hold dumbbells beside thighs with palms facing each other.",
+        settings: "Neutral grip throughout.",
+        cues: "Curl without rotating wrists; lower slowly.",
+        mistakes: "Swinging, shrugging shoulders, half reps.",
+        sets: "3 × 12",
+        type: "Free weight",
+        emoji: "💪",
+        videoId: "15ImO19qsgkNuoPMoLcMaB1Mvk9tJkfLb"
+      },
+      // Triceps
+      {
+        level: "Beginner",
+        name: "Rope Tricep Pushdowns",
+        muscle: "Triceps brachii",
+        secondary: "Anconeus",
+        equipment: "High Cable Pulley + Rope Attachment",
+        setup: "Set pulley at highest position; elbows tucked beside torso.",
+        settings: "Pulley: top. Attach rope.",
+        cues: "Extend elbows straight; split rope ends slightly at bottom; return slowly.",
+        mistakes: "Leaning bodyweight onto cable, elbows flaring.",
+        sets: "3 × 12",
+        type: "Cable machine",
+        emoji: "🔗",
+        videoId: "12PLMJZSV1cIBrr5WWh0seWrgT1hrez9Y"
+      },
+      {
+        level: "Beginner",
+        name: "Overhead Cable Tricep Extension",
+        muscle: "Triceps (Long head)",
+        secondary: "Core",
+        equipment: "Cable Pulley + Rope Attachment",
+        setup: "Face away from pulley in staggered stance, hands holding rope overhead.",
+        settings: "Set pulley low or mid-height.",
+        cues: "Extend forearms forward/upward keeping upper arms steady.",
+        mistakes: "Arching lower back, flaring elbows wide.",
+        sets: "3 × 12",
+        type: "Cable machine",
+        emoji: "🔗",
+        videoId: ""
+      },
+      {
+        level: "Beginner",
+        name: "Bench Dips (Knees Bent)",
+        muscle: "Triceps",
+        secondary: "Anterior deltoid, chest",
+        equipment: "Flat Bench",
+        setup: "Hands on stable bench edge, fingers forward; knees bent, hips close to bench.",
+        settings: "Use a non-slip bench; limit depth to pain-free range.",
+        cues: "Bend elbows backward; lower smoothly; press up.",
+        mistakes: "Dropping too deep, shoulders rolling forward.",
         sets: "3 × 10",
+        type: "Bodyweight",
+        emoji: "⬇️",
+        videoId: "16GX54InYWPEPa8GlLztI5rKCf_r6uXya"
+      },
+      // Legs
+      {
+        level: "Beginner",
+        name: "Leg Press",
+        muscle: "Legs (Quadriceps + glutes)",
+        secondary: "Hamstrings, calves",
+        equipment: "45-Degree / Seated Leg Press Machine",
+        setup: "Back and hips supported. Feet shoulder-width on platform; knees track toes.",
+        settings: "Adjust seat so pelvis stays firmly against pad.",
+        cues: "Lower under control; press through whole foot without locking knees.",
+        mistakes: "Knees collapsing inward, heels lifting, locking knees.",
+        sets: "3 × 10–12",
         type: "Machine",
         emoji: "🦵",
         videoId: "1LigK2po9IO8_XzYVQRFCeDAHhAmZG5Cl"
+      },
+      {
+        level: "Beginner",
+        name: "Goblet Squats",
+        muscle: "Legs (Quads + glutes)",
+        secondary: "Core, upper back",
+        equipment: "Dumbbell / Kettlebell",
+        setup: "Hold one dumbbell vertically against chest; feet slightly wider than shoulders.",
+        settings: "Light-to-moderate weight.",
+        cues: "Sit hips back and down keeping chest up; drive through feet to stand.",
+        mistakes: "Heels lifting, rounding lower back.",
+        sets: "3 × 12",
+        type: "Free weight",
+        emoji: "🏋️",
+        videoId: ""
+      },
+      {
+        level: "Beginner",
+        name: "Seated Leg Extension",
+        muscle: "Legs (Quadriceps)",
+        secondary: "None",
+        equipment: "Leg Extension Machine",
+        setup: "Align knee joint with machine pivot; ankle pad just above feet.",
+        settings: "Backrest snug against back.",
+        cues: "Extend legs fully and squeeze quads; lower slowly.",
+        mistakes: "Kicking weight up with momentum.",
+        sets: "3 × 12",
+        type: "Machine",
+        emoji: "🦵",
+        videoId: ""
+      },
+      {
+        level: "Beginner",
+        name: "Lying / Seated Leg Curl",
+        muscle: "Legs (Hamstrings)",
+        secondary: "Calves",
+        equipment: "Leg Curl Machine",
+        setup: "Align knees with machine pivot; pad at back of ankles.",
+        settings: "Keep hips pressed into pad.",
+        cues: "Curl heels toward glutes; hold briefly; return under control.",
+        mistakes: "Lifting hips off bench, rushing reps.",
+        sets: "3 × 12",
+        type: "Machine",
+        emoji: "🦵",
+        videoId: ""
+      },
+      {
+        level: "Beginner",
+        name: "Machine Calf Raises",
+        muscle: "Legs (Calves)",
+        secondary: "None",
+        equipment: "Standing / Seated Calf Raise Machine",
+        setup: "Balls of feet on platform edge, heels hanging off.",
+        settings: "Light weight to achieve full range.",
+        cues: "Lower heels for a stretch, then press up onto toes and hold.",
+        mistakes: "Bouncing reps rapidly.",
+        sets: "3 × 15",
+        type: "Machine",
+        emoji: "🦵",
+        videoId: ""
+      },
+      // Core
+      {
+        level: "Beginner",
+        name: "Forearm Plank",
+        muscle: "Core / Abs",
+        secondary: "Shoulders, glutes",
+        equipment: "Yoga Mat",
+        setup: "Forearms on mat, elbows under shoulders, body in straight line.",
+        settings: "Bodyweight timer.",
+        cues: "Brace abs and glutes; breathe steadily.",
+        mistakes: "Hips sagging or hiking high.",
+        sets: "3 × 30–45s",
+        type: "Bodyweight",
+        emoji: "🧱",
+        videoId: ""
+      },
+      {
+        level: "Beginner",
+        name: "Crunches",
+        muscle: "Core / Abs",
+        secondary: "None",
+        equipment: "Yoga Mat",
+        setup: "Lie on back, knees bent, feet flat, hands lightly by head.",
+        settings: "Bodyweight.",
+        cues: "Curl shoulders off mat by contracting abs; lower slowly.",
+        mistakes: "Pulling neck with hands.",
+        sets: "3 × 15",
+        type: "Bodyweight",
+        emoji: "🔥",
+        videoId: ""
+      },
+      {
+        level: "Beginner",
+        name: "Knee Raises (Captain's Chair)",
+        muscle: "Core / Abs",
+        secondary: "Hip flexors",
+        equipment: "Vertical Knee Raise / Dip Station",
+        setup: "Back firmly against pad, forearms resting on pads, legs hanging.",
+        settings: "Bodyweight.",
+        cues: "Lift knees toward chest curling pelvis slightly; lower slowly.",
+        mistakes: "Swinging legs aggressively.",
+        sets: "3 × 12",
+        type: "Machine",
+        emoji: "🪑",
+        videoId: ""
+      },
+
+      // === 2. INTERMEDIATE LEVEL ===
+      // Chest
+      {
+        level: "Intermediate",
+        name: "Barbell Bench Press (Flat)",
+        muscle: "Chest (Pectoralis major)",
+        secondary: "Triceps, anterior deltoid",
+        equipment: "Flat Bench + Barbell + Plates",
+        setup: "Eyes under bar; feet planted; shoulder blades retracted; grip outside shoulders.",
+        settings: "Set rack hooks safely; use spotter or safety arms.",
+        cues: "Lower to mid/lower chest with stacked wrists; press up smoothly.",
+        mistakes: "Bouncing bar, wrists folding back, lifting hips.",
+        sets: "3 × 8–12",
+        type: "Free weight",
+        emoji: "🏋️",
+        videoId: "1kaA0HvvfgqXv2Ee-bjwz8Y-P4A8ddY9U"
+      },
+      {
+        level: "Intermediate",
+        name: "Incline Dumbbell Press",
+        muscle: "Chest (Upper pecs)",
+        secondary: "Anterior deltoid, triceps",
+        equipment: "Adjustable Incline Bench + Dumbbells",
+        setup: "Set bench to 30°–45° incline; retract shoulder blades.",
+        settings: "Stable foot placement.",
+        cues: "Lower dumbbells toward upper chest; press up smoothly.",
+        mistakes: "Bench too steep (turns into shoulder press), bouncing.",
+        sets: "3 × 8–12",
+        type: "Free weight",
+        emoji: "🏋️",
+        videoId: ""
+      },
+      {
+        level: "Intermediate",
+        name: "Cable Chest Fly (High-to-Low / Low-to-High)",
+        muscle: "Chest",
+        secondary: "Anterior deltoid",
+        equipment: "Dual Cable Crossover Machine",
+        setup: "Stand centered with staggered stance, slight bend in elbows.",
+        settings: "High pulley for lower chest, low pulley for upper chest.",
+        cues: "Sweep handles together in an arc squeezing chest; return slowly.",
+        mistakes: "Turning fly into a press, leaning too far forward.",
+        sets: "3 × 12",
+        type: "Cable machine",
+        emoji: "🔗",
+        videoId: ""
+      },
+      {
+        level: "Intermediate",
+        name: "Weighted / Bodyweight Chest Dips",
+        muscle: "Chest",
+        secondary: "Triceps, anterior deltoid",
+        equipment: "Parallel Dip Bars",
+        setup: "Grip bars firmly, lean torso slightly forward, knees bent.",
+        settings: "Add dip belt weight only when bodyweight reps are strict.",
+        cues: "Lower until upper arms are parallel; press up squeezing chest.",
+        mistakes: "Dropping too deep, flaring elbows sideways.",
+        sets: "3 × 8–10",
+        type: "Bodyweight",
+        emoji: "⬇️",
+        videoId: ""
+      },
+      // Back
+      {
+        level: "Intermediate",
+        name: "Pull-ups (Bodyweight)",
+        muscle: "Back (Latissimus dorsi)",
+        secondary: "Biceps, upper back, core",
+        equipment: "Pull-up Bar",
+        setup: "Overhand grip slightly wider than shoulders, dead hang start.",
+        settings: "Bodyweight.",
+        cues: "Pull chest toward bar; lower fully with control.",
+        mistakes: "Kipping, half reps, craning neck.",
+        sets: "3 × 6–10",
+        type: "Bodyweight",
+        emoji: "↗",
+        videoId: ""
+      },
+      {
+        level: "Intermediate",
+        name: "Bent-Over Barbell Row",
+        muscle: "Back",
+        secondary: "Biceps, lower back, rear delts",
+        equipment: "Barbell + Plates",
+        setup: "Hinge at hips to ~45° torso angle, flat spine, overhand grip.",
+        settings: "Use straps if grip fails before back.",
+        cues: "Pull barbell to lower ribs/navel; lower smoothly.",
+        mistakes: "Rounding lower back, standing too upright.",
+        sets: "3 × 8–10",
+        type: "Free weight",
+        emoji: "🏋️",
+        videoId: ""
+      },
+      {
+        level: "Intermediate",
+        name: "Single-Arm Dumbbell Row",
+        muscle: "Back (Lats)",
+        secondary: "Biceps, core",
+        equipment: "Flat Bench + Dumbbell",
+        setup: "One knee and hand on bench, flat back, free arm holding dumbbell.",
+        settings: "Select moderate dumbbell.",
+        cues: "Pull dumbbell toward hip keeping elbow close; lower for stretch.",
+        mistakes: "Twisting torso, pulling straight up toward shoulder.",
+        sets: "3 × 10–12",
+        type: "Free weight",
+        emoji: "💪",
+        videoId: ""
+      },
+      {
+        level: "Intermediate",
+        name: "T-Bar Row",
+        muscle: "Back (Mid-back thickness)",
+        secondary: "Biceps, rear delts",
+        equipment: "T-Bar Row Machine / Landmine",
+        setup: "Chest supported or hinged stance, neutral close grip.",
+        settings: "Smaller plates allow deeper range of motion.",
+        cues: "Row weight up squeezing shoulder blades together.",
+        mistakes: "Using hip momentum, rounding back.",
+        sets: "3 × 10",
+        type: "Machine",
+        emoji: "🏋️",
+        videoId: ""
+      },
+      {
+        level: "Intermediate",
+        name: "Face Pulls",
+        muscle: "Back / Rear Delts",
+        secondary: "Rotator cuff, traps",
+        equipment: "High Cable Pulley + Rope Attachment",
+        setup: "Set pulley at eye/forehead level, grip rope with thumbs back.",
+        settings: "Light-to-moderate weight.",
+        cues: "Pull rope toward forehead separating hands and rotating externally.",
+        mistakes: "Using too much weight and leaning back.",
+        sets: "3 × 15",
+        type: "Cable machine",
+        emoji: "🔗",
+        videoId: ""
+      },
+      // Shoulders
+      {
+        level: "Intermediate",
+        name: "Standing Barbell Overhead Press (OHP)",
+        muscle: "Shoulders",
+        secondary: "Triceps, core, upper chest",
+        equipment: "Barbell + Squat Rack",
+        setup: "Barbell resting on front delts, grip just outside shoulders, glutes tight.",
+        settings: "Rack pins at upper chest height.",
+        cues: "Press bar straight overhead moving head slightly through; lower controlled.",
+        mistakes: "Hyperextending lower back, bending knees into a push press.",
+        sets: "3 × 6–10",
+        type: "Free weight",
+        emoji: "🏋️",
+        videoId: ""
+      },
+      {
+        level: "Intermediate",
+        name: "Arnold Press",
+        muscle: "Shoulders",
+        secondary: "Triceps",
+        equipment: "Adjustable Bench + Dumbbells",
+        setup: "Sit upright on bench with back support; palms face you in front of face.",
+        settings: "Lighter than regular DB press.",
+        cues: "Rotate palms outward as you press overhead; reverse on way down.",
+        mistakes: "Flaring abruptly, arching back.",
+        sets: "3 × 10",
+        type: "Free weight",
+        emoji: "💪",
+        videoId: ""
+      },
+      {
+        level: "Intermediate",
+        name: "Cable Lateral Raises (Single-Arm)",
+        muscle: "Shoulders (Side delts)",
+        secondary: "Core",
+        equipment: "Low Cable Pulley + D-Handle",
+        setup: "Stand sideways to low pulley holding handle in far hand.",
+        settings: "Pulley at lowest position, light load.",
+        cues: "Raise arm out to side up to shoulder level; lower slowly.",
+        mistakes: "Leaning away excessively, swinging.",
+        sets: "3 × 12–15",
+        type: "Cable machine",
+        emoji: "🔗",
+        videoId: ""
+      },
+      {
+        level: "Intermediate",
+        name: "Dumbbell Shrugs",
+        muscle: "Shoulders (Upper traps)",
+        secondary: "Forearms",
+        equipment: "Dumbbells / Smith Machine",
+        setup: "Stand tall holding heavy dumbbells at sides.",
+        settings: "Keep arms straight.",
+        cues: "Elevate shoulders straight up toward ears; pause; lower fully.",
+        mistakes: "Rolling shoulders in circles.",
+        sets: "3 × 12",
+        type: "Free weight",
+        emoji: "🤷",
+        videoId: ""
+      },
+      // Biceps
+      {
+        level: "Intermediate",
+        name: "EZ-Bar Preacher Curls",
+        muscle: "Biceps brachii",
+        secondary: "Brachialis",
+        equipment: "Preacher Bench + EZ-Curl Bar",
+        setup: "Armpits snug over top of pad, upper arms flat on pad.",
+        settings: "Moderate weight; avoid hyperextending bottom.",
+        cues: "Curl bar up smoothly; lower almost to full extension.",
+        mistakes: "Lifting elbows off pad, bouncing at bottom.",
+        sets: "3 × 10–12",
+        type: "Free weight",
+        emoji: "💪",
+        videoId: ""
+      },
+      {
+        level: "Intermediate",
+        name: "Incline Dumbbell Curls",
+        muscle: "Biceps (Long head)",
+        secondary: "Forearms",
+        equipment: "Adjustable Bench + Dumbbells",
+        setup: "Set bench to ~45°–60° incline, arms hanging straight down.",
+        settings: "Lighter dumbbells than standing curls.",
+        cues: "Curl dumbbells keeping elbows pinned back behind torso.",
+        mistakes: "Pulling elbows forward during curl.",
+        sets: "3 × 10–12",
+        type: "Free weight",
+        emoji: "🪑",
+        videoId: ""
+      },
+      {
+        level: "Intermediate",
+        name: "Concentration Curls",
+        muscle: "Biceps brachii",
+        secondary: "Brachialis",
+        equipment: "Flat Bench + Dumbbell",
+        setup: "Sit with feet wide. Brace upper arm against inner thigh just above elbow.",
+        settings: "Light-to-moderate dumbbell, one arm at a time.",
+        cues: "Curl toward shoulder; squeeze; lower with control.",
+        mistakes: "Moving upper arm, twisting torso, bouncing.",
+        sets: "3 × 10",
+        type: "Free weight",
+        emoji: "🪑",
+        videoId: "1ydG8u6dJIlbWEP8pO3EGsld72WciR8UN"
+      },
+      // Triceps
+      {
+        level: "Intermediate",
+        name: "EZ-Bar Skull Crushers",
+        muscle: "Triceps",
+        secondary: "Anconeus",
+        equipment: "Flat Bench + EZ-Curl Bar",
+        setup: "Lie flat holding EZ-bar straight over chest/forehead.",
+        settings: "Moderate weight; wrist comfort grip.",
+        cues: "Bend elbows lowering bar toward forehead/behind head; extend up.",
+        mistakes: "Flaring elbows wide, dropping bar fast.",
+        sets: "3 × 10–12",
+        type: "Free weight",
+        emoji: "🏋️",
+        videoId: ""
+      },
+      {
+        level: "Intermediate",
+        name: "Close-Grip Barbell Bench Press",
+        muscle: "Triceps",
+        secondary: "Chest, anterior deltoid",
+        equipment: "Flat Bench + Barbell",
+        setup: "Hands roughly shoulder-width apart (not touching).",
+        settings: "Use rack safeties or spotter.",
+        cues: "Lower bar to lower chest keeping elbows tucked; press up.",
+        mistakes: "Grip painfully narrow, flaring elbows.",
+        sets: "3 × 8–10",
+        type: "Free weight",
+        emoji: "🏋️",
+        videoId: ""
+      },
+      {
+        level: "Intermediate",
+        name: "Single-Arm Dumbbell Overhead Extension",
+        muscle: "Triceps (Long head)",
+        secondary: "Core",
+        equipment: "Dumbbell",
+        setup: "Stand or sit tall holding one dumbbell overhead; upper arm beside ear.",
+        settings: "Start light. Keep ribs down and spine neutral.",
+        cues: "Bend elbow to lower dumbbell behind head; extend elbow to raise.",
+        mistakes: "Arching lower back, elbow flaring excessively.",
+        sets: "3 × 12",
+        type: "Free weight",
+        emoji: "🏋️",
+        videoId: "1FttBdXgaIWXk-FXTzjHdjn01ykM3reRj"
+      },
+      // Legs
+      {
+        level: "Intermediate",
+        name: "Barbell Back Squat",
+        muscle: "Legs (Quads + glutes)",
+        secondary: "Hamstrings, lower back, core",
+        equipment: "Squat Rack + Barbell + Plates",
+        setup: "Bar on upper traps, feet shoulder-width, core braced tightly.",
+        settings: "Set safety pins slightly below bottom squat depth.",
+        cues: "Break at hips and knees, squat deep with flat back, drive up.",
+        mistakes: "Knees caving in, heels lifting, rounding back.",
+        sets: "3 × 6–10",
+        type: "Free weight",
+        emoji: "🏋️",
+        videoId: ""
+      },
+      {
+        level: "Intermediate",
+        name: "Romanian Deadlift (RDL)",
+        muscle: "Legs (Hamstrings + glutes)",
+        secondary: "Lower back, forearms",
+        equipment: "Barbell / Dumbbells",
+        setup: "Stand tall holding weight at thighs, slight knee bend.",
+        settings: "Keep bar/dumbbells close to legs throughout.",
+        cues: "Hinge hips straight back until hamstrings stretch; squeeze glutes to stand.",
+        mistakes: "Rounding lower back, bending knees into a squat.",
+        sets: "3 × 8–12",
+        type: "Free weight",
+        emoji: "🦵",
+        videoId: ""
+      },
+      {
+        level: "Intermediate",
+        name: "Walking Dumbbell Lunges",
+        muscle: "Legs (Quads + glutes)",
+        secondary: "Hamstrings, core",
+        equipment: "Dumbbells",
+        setup: "Hold dumbbells at sides, tall torso.",
+        settings: "Clear walking lane.",
+        cues: "Step forward lowering back knee near floor; drive through front heel.",
+        mistakes: "Short choppy steps, knee wobbling inward.",
+        sets: "3 × 10/leg",
+        type: "Free weight",
+        emoji: "🚶",
+        videoId: ""
+      },
+      {
+        level: "Intermediate",
+        name: "Bulgarian Split Squats",
+        muscle: "Legs (Quads + glutes)",
+        secondary: "Core, stabilizers",
+        equipment: "Flat Bench + Dumbbells",
+        setup: "Rear foot resting on bench behind you, front foot stepped forward.",
+        settings: "Bodyweight first, then add dumbbells.",
+        cues: "Lower back knee toward floor; press up through front foot.",
+        mistakes: "Losing balance, front heel lifting.",
+        sets: "3 × 8–10/leg",
+        type: "Free weight",
+        emoji: "🦵",
+        videoId: ""
+      },
+      {
+        level: "Intermediate",
+        name: "Hip Thrusts",
+        muscle: "Legs (Glutes)",
+        secondary: "Hamstrings, core",
+        equipment: "Flat Bench + Barbell + Pad",
+        setup: "Upper back resting against bench edge, barbell pad across hips.",
+        settings: "Feet flat so shins are vertical at top.",
+        cues: "Drive hips upward squeezing glutes hard; chin tucked.",
+        mistakes: "Hyperextending lower back at top.",
+        sets: "3 × 10–12",
+        type: "Free weight",
+        emoji: "🍑",
+        videoId: ""
+      },
+      // Core
+      {
+        level: "Intermediate",
+        name: "Hanging Leg Raises",
+        muscle: "Core / Abs",
+        secondary: "Forearms, hip flexors",
+        equipment: "Pull-up Bar",
+        setup: "Hang tall from bar with engaged shoulders.",
+        settings: "Use lifting straps if grip tires early.",
+        cues: "Raise straight legs upward curling pelvis; lower slowly without swinging.",
+        mistakes: "Using momentum to swing.",
+        sets: "3 × 10–12",
+        type: "Bodyweight",
+        emoji: "🔥",
+        videoId: ""
+      },
+      {
+        level: "Intermediate",
+        name: "Cable Woodchoppers",
+        muscle: "Core / Obliques",
+        secondary: "Shoulders",
+        equipment: "Adjustable Cable Pulley + D-Handle",
+        setup: "Stand sideways to cable, both hands gripping handle.",
+        settings: "High-to-low or low-to-high pulley.",
+        cues: "Rotate torso diagonally keeping arms straight; pivot back foot slightly.",
+        mistakes: "Pulling only with arms.",
+        sets: "3 × 12/side",
+        type: "Cable machine",
+        emoji: "🪓",
+        videoId: ""
+      },
+      {
+        level: "Intermediate",
+        name: "Russian Twists",
+        muscle: "Core / Obliques",
+        secondary: "Hip flexors",
+        equipment: "Medicine Ball / Weight Plate",
+        setup: "Sit leaned back slightly, feet on floor or elevated.",
+        settings: "Light plate or med ball.",
+        cues: "Rotate torso side to side touching weight lightly near floor.",
+        mistakes: "Moving only arms without rotating ribcage.",
+        sets: "3 × 20",
+        type: "Free weight",
+        emoji: "🔄",
+        videoId: ""
+      },
+
+      // === 3. ADVANCED LEVEL ===
+      // Chest
+      {
+        level: "Advanced",
+        name: "Weighted Ring Dips / Deep Bar Dips",
+        muscle: "Chest",
+        secondary: "Triceps, anterior deltoid, core",
+        equipment: "Gymnastic Rings / Dip Belt + Plates",
+        setup: "Lock out at top turning rings out (if rings); lean forward slightly.",
+        settings: "Secure dip belt properly.",
+        cues: "Lower under full control below parallel; drive up smoothly.",
+        mistakes: "Shrugging shoulders, bouncing at bottom.",
+        sets: "3 × 6–10",
+        type: "Bodyweight / Weighted",
+        emoji: "💍",
+        videoId: ""
+      },
+      {
+        level: "Advanced",
+        name: "Paused Incline Barbell Press",
+        muscle: "Chest (Upper pecs)",
+        secondary: "Triceps, anterior deltoid",
+        equipment: "Incline Bench + Barbell + Rack",
+        setup: "30° incline bench, shoulder blades pinned back, tight arch.",
+        settings: "Use rack safeties or spotter.",
+        cues: "Lower to upper chest, hold 2-second dead pause, press explosively.",
+        mistakes: "Heaving or bouncing bar off chest.",
+        sets: "3 × 5–8",
+        type: "Free weight",
+        emoji: "🏋️",
+        videoId: ""
+      },
+      {
+        level: "Advanced",
+        name: "Deficit Push-ups (Weighted)",
+        muscle: "Chest",
+        secondary: "Triceps, anterior deltoid, core",
+        equipment: "Push-up Bars / Plates",
+        setup: "Hands on parallettes/bars, optional plate on upper back.",
+        settings: "Stable elevation for deep stretch.",
+        cues: "Lower chest deep below hand level; press strongly to top.",
+        mistakes: "Sagging hips, head dropping forward.",
+        sets: "3 × 10–12",
+        type: "Bodyweight / Weighted",
+        emoji: "🤸",
+        videoId: ""
+      },
+      {
+        level: "Advanced",
+        name: "Archer Push-ups",
+        muscle: "Chest",
+        secondary: "Triceps, core, shoulders",
+        equipment: "Bodyweight / Parallettes",
+        setup: "Wide hand placement, fingers pointing slightly outward.",
+        settings: "Bodyweight skill.",
+        cues: "Shift bodyweight to one arm while the other extends straight; alternate.",
+        mistakes: "Hips twisting excessively.",
+        sets: "3 × 6–8/side",
+        type: "Bodyweight",
+        emoji: "🏹",
+        videoId: ""
+      },
+      // Back
+      {
+        level: "Advanced",
+        name: "Conventional / Sumo Deadlift",
+        muscle: "Back / Posterior Chain",
+        secondary: "Glutes, hamstrings, quads, forearms",
+        equipment: "Barbell + Bumper Plates",
+        setup: "Mid-foot under bar, flat neutral spine, pull slack out of bar.",
+        settings: "Use bumper plates for correct bar height.",
+        cues: "Drive floor away with legs; keep bar dragging close to shins/thighs.",
+        mistakes: "Rounding lower back, jerking bar off floor.",
+        sets: "3 × 3–6",
+        type: "Free weight",
+        emoji: "🏋️",
+        videoId: ""
+      },
+      {
+        level: "Advanced",
+        name: "Weighted Pull-ups / Chin-ups",
+        muscle: "Back (Latissimus dorsi)",
+        secondary: "Biceps, upper back, core",
+        equipment: "Pull-up Bar + Dip Belt + Plates",
+        setup: "Supinated (chin-up) or pronated (pull-up) grip, dead hang start.",
+        settings: "Add plate weight securely to dip belt.",
+        cues: "Pull chest toward bar; lower slowly under full control.",
+        mistakes: "Kipping, half reps, dropping rapidly.",
+        sets: "3 × 5–8",
+        type: "Bodyweight / Weighted",
+        emoji: "↗",
+        videoId: "1BJ9uosHsraB8B1aUkTxddtr8Swvj_GbB"
+      },
+      {
+        level: "Advanced",
+        name: "Pendlay Row",
+        muscle: "Back",
+        secondary: "Biceps, posterior chain",
+        equipment: "Barbell + Plates",
+        setup: "Torso parallel to floor, bar starts dead on ground every rep.",
+        settings: "Full-size bumper plates.",
+        cues: "Explosively row bar to lower chest/upper abs; return dead to floor.",
+        mistakes: "Standing up during pull, rounding back.",
+        sets: "3 × 6–8",
+        type: "Free weight",
+        emoji: "🏋️",
+        videoId: ""
+      },
+      {
+        level: "Advanced",
+        name: "Meadows Row",
+        muscle: "Back (Lats / Upper back)",
+        secondary: "Biceps, forearms",
+        equipment: "Landmine Barbell Attachment",
+        setup: "Stand perpendicular to end of landmine bar, staggered stance.",
+        settings: "Use straps for thick bar end if needed.",
+        cues: "Row sleeve upward driving elbow wide and back.",
+        mistakes: "Twisting spine excessively.",
+        sets: "3 × 8–10/side",
+        type: "Free weight",
+        emoji: "🏋️",
+        videoId: ""
+      },
+      // Shoulders
+      {
+        level: "Advanced",
+        name: "Pike Push-ups / Elevated Pike Push-ups",
+        muscle: "Shoulders",
+        secondary: "Triceps, upper chest, core",
+        equipment: "Bodyweight / Plyo Box",
+        setup: "Hands on floor, hips piked high (feet on box for elevated).",
+        settings: "Bodyweight HSPU progression.",
+        cues: "Lower head slightly forward of hands in a tripod; press back up.",
+        mistakes: "Flaring elbows straight out, not lowering forward.",
+        sets: "3 × 8–10",
+        type: "Bodyweight",
+        emoji: "🤸",
+        videoId: ""
+      },
+      {
+        level: "Advanced",
+        name: "Wall Handstand Push-ups (HSPU)",
+        muscle: "Shoulders",
+        secondary: "Triceps, core, traps",
+        equipment: "Wall + Parallettes / Mat",
+        setup: "Kick up chest-to-wall or back-to-wall, core locked tight.",
+        settings: "Use cushioned mat under head.",
+        cues: "Lower head smoothly forward to mat; press back to locked handstand.",
+        mistakes: "Severe banana back arch, uncontrolled drop.",
+        sets: "3 × 4–8",
+        type: "Bodyweight",
+        emoji: "🙃",
+        videoId: ""
+      },
+      {
+        level: "Advanced",
+        name: "Push Press",
+        muscle: "Shoulders",
+        secondary: "Triceps, quads, core",
+        equipment: "Squat Rack + Barbell",
+        setup: "Bar racked on front delts, upright torso, feet shoulder-width.",
+        settings: "Use safeties or clear drop space.",
+        cues: "Shallow dip at knees, drive forcefully upward, lock barbell overhead.",
+        mistakes: "Excessive knee dip, leaning back.",
+        sets: "3 × 5–6",
+        type: "Free weight",
+        emoji: "🏋️",
+        videoId: ""
+      },
+      {
+        level: "Advanced",
+        name: "Behind-the-Neck Cable / Smith Press",
+        muscle: "Shoulders",
+        secondary: "Triceps, upper traps",
+        equipment: "Smith Machine / Cable",
+        setup: "Only if shoulder mobility is pain-free; wide grip.",
+        settings: "Lighter controlled weight.",
+        cues: "Lower gently to ear/base-of-head level; press up smoothly.",
+        mistakes: "Forcing bar too low, straining neck.",
+        sets: "3 × 8–10",
+        type: "Machine",
+        emoji: "🙆",
+        videoId: ""
+      },
+      // Biceps
+      {
+        level: "Advanced",
+        name: "Weighted Chin-ups (Underhand)",
+        muscle: "Biceps + lats",
+        secondary: "Upper back, core",
+        equipment: "Pull-up Bar + Dip Belt",
+        setup: "Supinated grip (palms toward you), shoulder width.",
+        settings: "Dip belt weight.",
+        cues: "Pull chin over bar squeezing biceps; lower controlled.",
+        mistakes: "Swinging, short range of motion.",
+        sets: "3 × 6–8",
+        type: "Bodyweight / Weighted",
+        emoji: "↗",
+        videoId: ""
+      },
+      {
+        level: "Advanced",
+        name: "Drag Curls",
+        muscle: "Biceps brachii",
+        secondary: "Forearms",
+        equipment: "Barbell / EZ-Bar",
+        setup: "Stand tall, grip bar just outside hips, palms forward.",
+        settings: "Use slightly lighter weight than barbell curl.",
+        cues: "Drag bar upward against torso pulling elbows straight back.",
+        mistakes: "Letting bar swing away from body.",
+        sets: "3 × 10–12",
+        type: "Free weight",
+        emoji: "🏋️",
+        videoId: "1Y23KHuoHMeStkSYwjMHyZXjQLr8FYB-Z"
+      },
+      {
+        level: "Advanced",
+        name: "Bayesian Cable Curls",
+        muscle: "Biceps (Long head)",
+        secondary: "Forearms",
+        equipment: "Dual Cable Machine + D-Handle",
+        setup: "Face away from low pulley, step forward so arm stretches behind torso.",
+        settings: "Low pulley setting.",
+        cues: "Curl handle forward keeping elbow pinned behind body.",
+        mistakes: "Torso leaning/twisting.",
+        sets: "3 × 10–12",
+        type: "Cable machine",
+        emoji: "🔗",
+        videoId: ""
+      },
+      // Triceps
+      {
+        level: "Advanced",
+        name: "Weighted Dips (Upright Torso)",
+        muscle: "Triceps",
+        secondary: "Chest, anterior deltoid",
+        equipment: "Parallel Dip Bars + Dip Belt",
+        setup: "Keep torso upright and elbows tucked back to emphasize triceps.",
+        settings: "Dip belt plates.",
+        cues: "Lower to 90° elbow bend; press up powerfully.",
+        mistakes: "Flaring elbows out, dropping too fast.",
+        sets: "3 × 6–10",
+        type: "Bodyweight / Weighted",
+        emoji: "⬇️",
+        videoId: ""
+      },
+      {
+        level: "Advanced",
+        name: "JM Press",
+        muscle: "Triceps",
+        secondary: "Chest",
+        equipment: "Flat Bench + Barbell / Smith Machine",
+        setup: "Close-grip bench setup on bench press.",
+        settings: "Use safety pins or spotter.",
+        cues: "Lower bar toward chin/neck like a hybrid skull crusher + close-grip press.",
+        mistakes: "Losing elbow control, going too heavy too soon.",
+        sets: "3 × 8–10",
+        type: "Free weight",
+        emoji: "🏋️",
+        videoId: ""
+      },
+      {
+        level: "Advanced",
+        name: "Ring Tricep Extensions",
+        muscle: "Triceps",
+        secondary: "Core",
+        equipment: "Gymnastic Rings / TRX",
+        setup: "Grip rings, walk feet back into straight plank angle.",
+        settings: "Lower rings = harder.",
+        cues: "Bend elbows lowering head between hands; extend straight.",
+        mistakes: "Sagging hips.",
+        sets: "3 × 10–12",
+        type: "Bodyweight",
+        emoji: "💍",
+        videoId: ""
+      },
+      // Legs
+      {
+        level: "Advanced",
+        name: "Front Barbell Squat",
+        muscle: "Legs (Quadriceps)",
+        secondary: "Upper back, core, glutes",
+        equipment: "Squat Rack + Barbell",
+        setup: "Barbell resting on front delts (clean grip or cross-arm grip).",
+        settings: "Safety pins set below bottom depth.",
+        cues: "Keep elbows high and torso upright while squatting deep.",
+        mistakes: "Elbows dropping, torso pitching forward.",
+        sets: "3 × 5–8",
+        type: "Free weight",
+        emoji: "🏋️",
+        videoId: ""
+      },
+      {
+        level: "Advanced",
+        name: "Deficit Romanian Deadlift",
+        muscle: "Legs (Hamstrings + glutes)",
+        secondary: "Lower back",
+        equipment: "Barbell + Elevation Platform",
+        setup: "Stand on low platform/plates for deeper hamstring stretch.",
+        settings: "Reduce load compared to standard RDL.",
+        cues: "Hinge hips back keeping flat spine; feel deep stretch; stand.",
+        mistakes: "Rounding lower back at bottom.",
+        sets: "3 × 8–10",
+        type: "Free weight",
+        emoji: "🦵",
+        videoId: ""
+      },
+      {
+        level: "Advanced",
+        name: "Pistol Squats (Weighted/Bodyweight)",
+        muscle: "Legs (Quads + glutes)",
+        secondary: "Core, balance, ankle mobility",
+        equipment: "Bodyweight / Kettlebell",
+        setup: "Stand on one leg with opposite leg extended forward.",
+        settings: "Hold light kettlebell as counterbalance if helpful.",
+        cues: "Squat down slowly keeping heel flat; drive back up.",
+        mistakes: "Rounding excessively, falling onto heel.",
+        sets: "3 × 5–8/leg",
+        type: "Bodyweight",
+        emoji: "🦵",
+        videoId: ""
+      },
+      {
+        level: "Advanced",
+        name: "Nordic Hamstring Curls",
+        muscle: "Legs (Hamstrings)",
+        secondary: "Glutes, calves",
+        equipment: "Glute-Ham Developer (GHD) / Pad",
+        setup: "Ankles securely anchored, knees padded, hips straight.",
+        settings: "Use hands to assist pushing back up if needed.",
+        cues: "Lower torso forward as slowly as possible using hamstrings.",
+        mistakes: "Breaking/bending at the hips.",
+        sets: "3 × 5–8",
+        type: "Bodyweight",
+        emoji: "🦵",
+        videoId: ""
+      },
+      // Core
+      {
+        level: "Advanced",
+        name: "Ab Wheel Rollouts",
+        muscle: "Core / Abs",
+        secondary: "Lats, shoulders",
+        equipment: "Ab Roller Wheel",
+        setup: "Kneel on mat holding wheel under shoulders, tuck pelvis.",
+        settings: "Roll out only as far as lower back stays flat.",
+        cues: "Extend slowly bracing abs hard; pull back using core.",
+        mistakes: "Arching/sagging lower back.",
+        sets: "3 × 10–12",
+        type: "Bodyweight",
+        emoji: "🛞",
+        videoId: ""
+      },
+      {
+        level: "Advanced",
+        name: "Dragon Flags",
+        muscle: "Core / Abs",
+        secondary: "Lats, hip flexors",
+        equipment: "Flat Bench",
+        setup: "Lie on bench gripping edge behind head; lift body onto upper shoulders.",
+        settings: "Start with tucked or negative reps.",
+        cues: "Lower straight body slowly as one rigid unit; raise back up.",
+        mistakes: "Bending hips, resting on lower back.",
+        sets: "3 × 5–8",
+        type: "Bodyweight",
+        emoji: "🐉",
+        videoId: ""
+      },
+      {
+        level: "Advanced",
+        name: "Toes-to-Bar / L-Sit Hold",
+        muscle: "Core / Abs",
+        secondary: "Grip, hip flexors, lats",
+        equipment: "Pull-up Bar / Parallettes",
+        setup: "Hang from bar (toes-to-bar) or support body on parallettes (L-sit).",
+        settings: "Bodyweight skill.",
+        cues: "Lift legs smoothly with control touching bar or holding L-shape.",
+        mistakes: "Swinging wildly.",
+        sets: "3 × 8–10 / 20s",
+        type: "Bodyweight",
+        emoji: "🔥",
+        videoId: ""
       }
     ];
 
@@ -968,6 +2139,7 @@
     let session = [];
     let currentView = 'front';
     let currentStyle = 'video';
+    let currentLevel = 'All';
 
     function save() {
       localStorage.setItem('fit456', JSON.stringify(db));
@@ -986,7 +2158,7 @@
     }
 
     function initSelects() {
-      const opts = exercises.map((e, i) => `<option value="${i}">${e.name}</option>`).join('');
+      const opts = exercises.map((e, i) => `<option value="${i}">[${e.level}] ${e.name}</option>`).join('');
       workoutExercise.innerHTML = opts;
       loadExercise.innerHTML = opts;
     }
@@ -1088,31 +2260,41 @@
       save();
     }
 
+    function setLevelFilter(lvl) {
+      currentLevel = lvl;
+      document.querySelectorAll('#levelFilters button').forEach(b => {
+        b.className = b.dataset.level === lvl ? 'secondary' : 'ghost';
+      });
+      renderLibrary();
+    }
+
     function renderLibrary() {
       const q = (searchExercise.value || '').toLowerCase();
       libraryList.innerHTML = exercises
         .map((e, i) => ({ e, i }))
-        .filter(x => (x.e.name + ' ' + x.e.muscle + ' ' + x.e.equipment).toLowerCase().includes(q))
+        .filter(x => (currentLevel === 'All' || x.e.level === currentLevel))
+        .filter(x => (x.e.name + ' ' + x.e.level + ' ' + x.e.muscle + ' ' + x.e.equipment).toLowerCase().includes(q))
         .map(({ e, i }) => `
           <div class="card exercise">
             <div class="thumb">${e.emoji}</div>
             <div style="flex:1">
               <h3>${e.name}</h3>
               <p>${e.equipment} · ${e.muscle}</p>
+              <span class="pill">${e.level}</span>
               <span class="pill">${e.sets}</span>
             </div>
             <button class="secondary" onclick="detail(${i})">Guide</button>
           </div>
-        `).join('');
+        `).join('') || '<div class="card"><small class="note">No exercises found.</small></div>';
     }
 
     function targetGroup(e) {
       const n = (e.muscle + ' ' + e.name).toLowerCase();
       if (n.includes('triceps') || n.includes('biceps') || n.includes('curl') || n.includes('chin')) return 'arms';
       if (n.includes('chest') || n.includes('pector')) return 'chest';
-      if (n.includes('lat') || n.includes('back') || n.includes('pulldown')) return 'back';
-      if (n.includes('quad') || n.includes('leg') || n.includes('glute') || n.includes('hamstring')) return 'legs';
-      if (n.includes('abs') || n.includes('core')) return 'core';
+      if (n.includes('lat') || n.includes('back') || n.includes('pulldown') || n.includes('row')) return 'back';
+      if (n.includes('quad') || n.includes('leg') || n.includes('glute') || n.includes('hamstring') || n.includes('squat') || n.includes('calf')) return 'legs';
+      if (n.includes('abs') || n.includes('core') || n.includes('plank') || n.includes('crunch') || n.includes('twist')) return 'core';
       return 'shoulders';
     }
 
@@ -1148,7 +2330,7 @@
       exerciseDetail.classList.remove('hide');
       exerciseDetail.innerHTML = `
         <div class="row between">
-          <b>${e.name}</b>
+          <b>[${e.level}] ${e.name}</b>
           <button class="ghost" onclick="exerciseDetail.classList.add('hide')">Close</button>
         </div>
 
